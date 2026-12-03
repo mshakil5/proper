@@ -85,25 +85,25 @@
                             [
                                 'emoji' => '🛒',
                                 'title' => 'Place an Order',
-                                'points' => '+Points per £1',
-                                'desc' => 'Spend £200 → Earn 200 points instantly',
+                                'points' => '+' . config('loyalty.points_per_pound_earned') . ' Points per £1',
+                                'desc' => 'Spend £200 → Earn ' . (200 * (int) config('loyalty.points_per_pound_earned')) . ' points instantly',
                             ],
                             [
                                 'emoji' => '🎁',
                                 'title' => 'Register Bonus',
-                                'points' => '+500 Points',
-                                'desc' => 'Get 500 bonus points just for creating your account',
+                                'points' => '+' . config('loyalty.registration_bonus') . ' Points',
+                                'desc' => 'Get ' . config('loyalty.registration_bonus') . ' bonus points just for creating your account',
                             ],
                             [
                                 'emoji' => '👥',
                                 'title' => 'Refer a Friend',
-                                'points' => 'Both Earn 50 pts',
-                                'desc' => 'You earn 50 pts and your friend earns 50 pts too',
+                                'points' => 'Both Earn ' . config('loyalty.referral_signup_bonus', 50) . ' pts',
+                                'desc' => 'You earn ' . config('loyalty.referral_signup_bonus', 50) . ' pts and your friend earns ' . config('loyalty.referral_signup_bonus', 50) . ' pts too',
                             ],
                             [
                                 'emoji' => '⭐',
                                 'title' => 'Review Us on Google',
-                                'points' => '+100 Points',
+                                'points' => '+' . config('loyalty.google_review_bonus', 100) . ' Points',
                                 'desc' => 'Leave a review & send us a screenshot to claim',
                             ],
                         ];

@@ -68,7 +68,7 @@ class PosController extends Controller
             'user_id'     => $user->id,
             'order_id'    => null,
             'source'      => 'registration_bonus',
-            'point'       => 500,
+            'point'       => config('loyalty.registration_bonus'),
             'description' => 'Registration bonus points',
         ]);
 
@@ -77,7 +77,7 @@ class PosController extends Controller
             'name'             => $user->name,
             'phone'            => $user->phone,
             'email'            => $user->email,
-            'available_points' => 500,
+            'available_points' => config('loyalty.registration_bonus'),
         ]);
     }
 
@@ -346,7 +346,27 @@ class PosController extends Controller
             }
 
             if ($customerId) {
-                UserPoint::create(['user_id' => $customerId, 'order_id' => $order->id, 'point' => floor($order->total)]);
+                $pointsEarned = floor($order->total) * (int) config('loyalty.points_per_pound_earned', 10);
+                
+                $orderCount = Order::where('user_id', $customerId)->count();
+                if ($orderCount === 1) {
+                    // First order bonus
+                    $pointsEarned += (int) config('loyalty.first_order_bonus', 500);
+                    
+                    $user = User::find($customerId);
+                    if ($user->referred_by) {
+                        $referrer = User::find($user->referred_by);
+                        UserPoint::create([
+                            'user_id' => $referrer->id,
+                            'order_id' => $order->id,
+                            'source' => 'referral_first_order_bonus',
+                            'point' => config('loyalty.referral_first_order_bonus', 100),
+                            'description' => 'First order bonus from referral: ' . $user->name,
+                        ]);
+                    }
+                }
+                
+                UserPoint::create(['user_id' => $customerId, 'order_id' => $order->id, 'point' => $pointsEarned]);
             }
 
             return $order;

@@ -396,7 +396,7 @@
                                 $userAvailablePoints = auth()->user()->available_points ?? 0;
                             @endphp
 
-                            @if ($userAvailablePoints >= 100 && auth()->user()->total_orders > 0)
+                            @if ($userAvailablePoints >= config('loyalty.points_per_pound_redeemed') && auth()->user()->total_orders > 0)
                                 <div class="points-redemption-section">
                                     <h6 class="points-section-title">
                                         <i class="fas fa-star"></i> Redeem Points
@@ -412,7 +412,7 @@
 
                                     <div id="pointsContainer" class="points-input-container" style="display: none;">
                                         <div class="points-info-box">
-                                            <p><strong>100 points = £1</strong></p>
+                                            <p><strong>{{ config('loyalty.points_per_pound_redeemed') }} points = £1</strong></p>
                                         </div>
 
                                         <label class="form-label">Points to Redeem</label>
@@ -437,7 +437,7 @@
                                 </div>
 
                                 <div class="summary-divider"></div>
-                            @elseif($userAvailablePoints >= 100 && auth()->user()->total_orders == 0)
+                            @elseif($userAvailablePoints >= config('loyalty.points_per_pound_redeemed') && auth()->user()->total_orders == 0)
                                 <div
                                     style="background:#fff8f0; border:1px solid #F4A340; border-radius:8px; padding:16px; margin-bottom:16px;">
                                     <p style="margin:0 0 6px 0; font-size:14px; font-weight:bold; color:#E8932A;">
@@ -490,6 +490,7 @@
             let foundAddresses = [];
             let isAuthenticated = {{ auth()->check() ? 'true' : 'false' }};
             const userAvailablePoints = {{ auth()->check() ? auth()->user()->available_points ?? 0 : 0 }};
+            const pointsPerPoundRedeemed = {{ (int) config('loyalty.points_per_pound_redeemed') }};
 
             let appliedPromoCode = {
                 type: null,
@@ -711,7 +712,7 @@
 
                 const remainingTotal = subtotal + deliveryCharge - promoDiscount;
 
-                const maxPointsValue = Math.floor(remainingTotal * 100);
+                const maxPointsValue = Math.floor(remainingTotal * pointsPerPoundRedeemed);
                 const maxPoints = Math.min(userAvailablePoints, maxPointsValue);
 
                 if (val > maxPoints) val = maxPoints;
@@ -719,10 +720,10 @@
 
                 $(this).val(val);
                 pointsUsed = val;
-                pointsUsedDiscount = val / 100;
+                pointsUsedDiscount = val / pointsPerPoundRedeemed;
 
                 $('#pointsUsedDisplay').text(val);
-                $('#pointsDiscountDisplay').text('£' + (val / 100).toFixed(2));
+                $('#pointsDiscountDisplay').text('£' + (val / pointsPerPoundRedeemed).toFixed(2));
                 $('#remainingPointsDisplay').text(userAvailablePoints - val);
                 updateTotals();
             });

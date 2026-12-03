@@ -195,7 +195,7 @@ class UserController extends Controller
             'user_id' => $user->id,
             'referrer_id' => $referrer->id,
             'source' => 'referral',
-            'point' => 50,
+            'point' => config('loyalty.referral_signup_bonus', 50),
             'description' => 'Used referral code ' . $referrer->referral_code,
         ]);
 
@@ -203,7 +203,7 @@ class UserController extends Controller
             'user_id' => $referrer->id,
             'referrer_id' => $user->id,
             'source' => 'referral',
-            'point' => 50,
+            'point' => config('loyalty.referral_signup_bonus', 50),
             'description' => 'Referral bonus for ' . $user->name,
         ]);
 
@@ -212,7 +212,7 @@ class UserController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Referral applied! You and ' . $referrer->name . ' earned 50 points each.'
+            'message' => 'Referral applied! You and ' . $referrer->name . ' earned ' . config('loyalty.referral_signup_bonus', 50) . ' points each.'
         ]);
     }
 

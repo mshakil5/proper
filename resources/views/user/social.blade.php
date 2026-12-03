@@ -11,7 +11,7 @@
 
     <div class="social-sharing-section">
         <h4 class="sharing-title">Share Your Referral Code</h4>
-        <p class="sharing-subtitle">Invite friends and both of you get 50 bonus points!</p>
+        <p class="sharing-subtitle">Invite friends and both of you get {{ config('loyalty.referral_signup_bonus', 50) }} bonus points!</p>
         
         <div class="referral-code">
             <div class="referral-text">

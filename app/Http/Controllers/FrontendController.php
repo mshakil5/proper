@@ -964,7 +964,17 @@ class FrontendController extends Controller
                 ], 400);
             }
 
-            $userPoints = auth()->user()->available_points ?? 0;
+            $user = auth()->user();
+
+            // Points can only be redeemed from the second order onwards.
+            if ($user->total_orders <= 0 && !$user->orders()->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Points cannot be used on your first order'
+                ], 400);
+            }
+
+            $userPoints = $user->available_points ?? 0;
             
             if ($pointsToUse > $userPoints) {
                 return response()->json([
@@ -973,11 +983,14 @@ class FrontendController extends Controller
                 ], 400);
             }
 
-            $pointsDiscount = round($pointsToUse / 100, 2);
+            $redeemRate = (int) config('loyalty.points_per_pound_redeemed', 100);
+            $pointsDiscount = round($pointsToUse / $redeemRate, 2);
             
-            $remainingTotal = $subtotal + $deliveryCharge - $promoDiscount;
+            $remainingTotal = max(0, round($subtotal + $deliveryCharge - $promoDiscount, 2));
             if ($pointsDiscount > $remainingTotal) {
                 $pointsDiscount = $remainingTotal;
+                // Only deduct the points that were actually spent.
+                $pointsToUse = (int) round($pointsDiscount * $redeemRate);
             }
         }
 
@@ -1256,7 +1269,7 @@ class FrontendController extends Controller
             $payment->update(['status' => 'completed']);
             $order = $this->createOrder($calculationData);
             $payment->update(['reference_id' => $order->id]);
-            $this->sendToHubRise($order, $calculationData);
+            // $this->sendToHubRise($order, $calculationData); // Disabled for local testing
             session()->forget(['active_payment_id', 'checkout_data']);
 
             if ($payment->status === 'completed' && $payment->reference_id) {
@@ -1332,7 +1345,7 @@ class FrontendController extends Controller
         try {
             $order = $this->createOrder($calculationData);
 
-            $this->sendToHubRise($order, $calculationData);
+            // $this->sendToHubRise($order, $calculationData); // Disabled for local testing
 
             return response()->json([
                 'success' => true,
@@ -1376,7 +1389,7 @@ class FrontendController extends Controller
                 'coupon_id' => $calculationData['promoType'] === 'coupon' ? $calculationData['promoId'] : null,
                 'gift_card_discount' => $calculationData['promoType'] === 'gift_card' ? $calculationData['promoDiscount'] : 0,
                 'gift_card_id' => $calculationData['promoType'] === 'gift_card' ? $calculationData['promoId'] : null,
-                'points_used' => $calculationData['pointsToUse'] / 100,
+                'points_used' => $calculationData['pointsDiscount'],
                 'total' => $calculationData['total'],
                 'payment_method' => $calculationData['paymentMethod'],
                 'payment_status' => 'pending',
@@ -1627,12 +1640,12 @@ class FrontendController extends Controller
         }
 
         if ($order->user_id) {
-            $pointsEarned = floor($order->total);
+            $pointsEarned = floor($order->total) * (int) config('loyalty.points_per_pound_earned', 10);
             
             $orderCount = Order::where('user_id', $order->user_id)->count();
             if ($orderCount === 1) {
                 // First order bonus 
-                // $pointsEarned += 500;
+                $pointsEarned += (int) config('loyalty.first_order_bonus', 500);
                 
                 $user = User::find($order->user_id);
                 if ($user->referred_by) {
@@ -1641,7 +1654,7 @@ class FrontendController extends Controller
                         'user_id' => $referrer->id,
                         'order_id' => $order->id,
                         'source' => 'referral_first_order_bonus',
-                        'point' => 100,
+                        'point' => config('loyalty.referral_first_order_bonus', 100),
                         'description' => 'First order bonus from referral: ' . $user->name,
                     ]);
                 }
@@ -1918,11 +1931,12 @@ class FrontendController extends Controller
         if ($order->user_id) {
             if ($order->points_used > 0) {
                 UserPoint::where('order_id', $order->id)
-                    ->where('point', -$order->points_used)
+                    ->where('point', '<', 0)
                     ->delete();
             }
 
             UserPoint::where('order_id', $order->id)
+                ->where('user_id', $order->user_id)
                 ->where('point', '>', 0)
                 ->delete();
         }

@@ -126,10 +126,10 @@
                                 <td style="padding:20px; text-align:center;">
                                     <p style="margin:0 0 6px 0; font-size:20px;">⭐</p>
                                     <p style="margin:0 0 8px 0; font-size:15px; font-weight:bold; color:#E8932A;">
-                                        You earned {{ floor($order->total) }} points on this order!
+                                        You earned {{ floor($order->total) * (int) config('loyalty.points_per_pound_earned') }} points on this order!
                                     </p>
                                     <p style="margin:0; font-size:13px; color:#666; line-height:1.5;">
-                                        Points are redeemable on your next order. 100 points = £1 discount.
+                                        Points are redeemable on your next order. {{ config('loyalty.points_per_pound_redeemed') }} points = £1 discount.
                                     </p>
                                 </td>
                             </tr>
@@ -146,7 +146,7 @@
                             <tr>
                                 <td style="padding:20px; text-align:center;">
                                     <p style="margin:0 0 6px 0; font-size:20px;">⭐</p>
-                                    <p style="margin:0 0 8px 0; font-size:15px; font-weight:bold; color:#E8932A;">You could have earned 500 points on this order!</p>
+                                    <p style="margin:0 0 8px 0; font-size:15px; font-weight:bold; color:#E8932A;">You could have earned {{ config('loyalty.registration_bonus', 500) }} points on this order!</p>
                                     <p style="margin:0 0 16px 0; font-size:13px; color:#666; line-height:1.5;">Register an account and start earning points on every order — redeem them for discounts on future orders.</p>
                                     <a href="https://www.propertakeaways.co.uk/register" style="display:inline-block; background: linear-gradient(135deg, #F4A340 0%, #E8932A 100%); color:#ffffff; font-size:13px; font-weight:bold; padding:12px 28px; border-radius:6px;">
                                         Create Free Account
