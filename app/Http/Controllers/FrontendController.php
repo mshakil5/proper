@@ -55,6 +55,13 @@ class FrontendController extends Controller
     ];
 
     /**
+     * TEMPORARY: allows test orders outside opening hours.
+     * Set back to false (or remove this flag and the condition below)
+     * once testing is finished.
+     */
+    private const BYPASS_SHOP_HOURS = true;
+
+    /**
      * Check whether website ordering is currently open.
      * Uses Europe/London explicitly so a server in UTC (or
      * anywhere else) still enforces UK shop time incl. DST.
@@ -792,7 +799,7 @@ class FrontendController extends Controller
     public function placeOrder(Request $request)
     {
         $shopState = $this->checkShopOpen();
-        if (!$shopState['open']) {
+        if (!self::BYPASS_SHOP_HOURS && !$shopState['open']) {
             return response()->json([
                 'success' => false,
                 'message' => $shopState['message'],
