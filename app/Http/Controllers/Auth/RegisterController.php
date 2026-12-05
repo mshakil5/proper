@@ -63,7 +63,7 @@ class RegisterController extends Controller
             'user_id' => $user->id,
             'order_id' => null,
             'source' => 'registration_bonus',
-            'point' => config('loyalty.registration_bonus'),
+            'point' => config('loyalty.registration_bonus', 500),
             'description' => 'Registration bonus points',
         ]);
 

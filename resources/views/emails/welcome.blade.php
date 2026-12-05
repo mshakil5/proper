@@ -85,14 +85,14 @@
                             [
                                 'emoji' => '🛒',
                                 'title' => 'Place an Order',
-                                'points' => '+' . config('loyalty.points_per_pound_earned') . ' Points per £1',
-                                'desc' => 'Spend £200 → Earn ' . (200 * (int) config('loyalty.points_per_pound_earned')) . ' points instantly',
+                                'points' => '+' . config('loyalty.points_per_pound_earned', 10) . ' Points per £1',
+                                'desc' => 'Spend £200 → Earn ' . (200 * (int) config('loyalty.points_per_pound_earned', 10)) . ' points instantly',
                             ],
                             [
                                 'emoji' => '🎁',
                                 'title' => 'Register Bonus',
-                                'points' => '+' . config('loyalty.registration_bonus') . ' Points',
-                                'desc' => 'Get ' . config('loyalty.registration_bonus') . ' bonus points just for creating your account',
+                                'points' => '+' . config('loyalty.registration_bonus', 500) . ' Points',
+                                'desc' => 'Get ' . config('loyalty.registration_bonus', 500) . ' bonus points just for creating your account',
                             ],
                             [
                                 'emoji' => '👥',

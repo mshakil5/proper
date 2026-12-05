@@ -18,7 +18,6 @@ return [
     'points_per_pound_earned'   => 10,
     'points_per_pound_redeemed' => 100,
     'registration_bonus'         => 500,
-    'first_order_bonus'          => 500,
     'referral_signup_bonus'      => 50,
     'referral_first_order_bonus' => 100,
     'google_review_bonus'        => 100,

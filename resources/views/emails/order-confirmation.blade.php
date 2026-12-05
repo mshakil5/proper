@@ -126,10 +126,10 @@
                                 <td style="padding:20px; text-align:center;">
                                     <p style="margin:0 0 6px 0; font-size:20px;">⭐</p>
                                     <p style="margin:0 0 8px 0; font-size:15px; font-weight:bold; color:#E8932A;">
-                                        You earned {{ floor($order->total) * (int) config('loyalty.points_per_pound_earned') }} points on this order!
+                                        You earned {{ floor($order->total) * (int) config('loyalty.points_per_pound_earned', 10) }} points on this order!
                                     </p>
                                     <p style="margin:0; font-size:13px; color:#666; line-height:1.5;">
-                                        Points are redeemable on your next order. {{ config('loyalty.points_per_pound_redeemed') }} points = £1 discount.
+                                        Points are redeemable on your next order. {{ config('loyalty.points_per_pound_redeemed', 100) }} points = £1 discount.
                                     </p>
                                 </td>
                             </tr>

@@ -828,7 +828,13 @@ class FrontendController extends Controller
         $customer = $request->input('customer');
         $email = $customer['email'];
 
-        $geoData = Http::get("http://ip-api.com/json/{$request->ip()}")->json();
+        try {
+            $geoData = Http::timeout(3)->get("http://ip-api.com/json/{$request->ip()}")->json();
+        } catch (\Throwable $e) {
+            // Geo lookup is optional metadata; never let a third-party outage block an order.
+            \Log::warning('Geo lookup failed during checkout: ' . $e->getMessage());
+            $geoData = [];
+        }
 
         $metaData = [
             'ip'         => $request->ip(),
@@ -1266,10 +1272,12 @@ class FrontendController extends Controller
                 $this->handlePayPalOrderPayment($payment, $token);
             }
 
-            $payment->update(['status' => 'completed']);
             $order = $this->createOrder($calculationData);
-            $payment->update(['reference_id' => $order->id]);
-            // $this->sendToHubRise($order, $calculationData); // Disabled for local testing
+            $payment->update([
+                'status' => 'completed',
+                'reference_id' => $order->id,
+            ]);
+            $this->sendToHubRise($order, $calculationData);
             session()->forget(['active_payment_id', 'checkout_data']);
 
             if ($payment->status === 'completed' && $payment->reference_id) {
@@ -1345,7 +1353,7 @@ class FrontendController extends Controller
         try {
             $order = $this->createOrder($calculationData);
 
-            // $this->sendToHubRise($order, $calculationData); // Disabled for local testing
+            $this->sendToHubRise($order, $calculationData);
 
             return response()->json([
                 'success' => true,
@@ -1435,7 +1443,7 @@ class FrontendController extends Controller
         });
     }
 
-    private function sendToHubRise($order, $calculationData)
+    private function pushOrderToHubRise($order, $calculationData)
     {
         $accessToken = config('services.hubrise.access_token');
         $locationId  = config('services.hubrise.location_id');
@@ -1586,7 +1594,37 @@ class FrontendController extends Controller
             'status' => 'pending'
         ]);
 
-        $this->allocateOrderResources($order, $calculationData);
+        \Log::info('Order pushed to HubRise', [
+            'order_id' => $order->id,
+            'order_number' => $order->order_number,
+            'hubrise_order_id' => $hubRiseOrderId,
+        ]);
+    }
+
+    /**
+     * Push the order to HubRise, then finalize local side effects.
+     * A HubRise outage must never stop the confirmation email or points.
+     */
+    private function sendToHubRise($order, $calculationData)
+    {
+        try {
+            $this->pushOrderToHubRise($order, $calculationData);
+        } catch (\Throwable $e) {
+            \Log::error('HubRise order push failed', [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'message' => $e->getMessage(),
+            ]);
+        }
+
+        try {
+            $this->allocateOrderResources($order, $calculationData);
+        } catch (\Throwable $e) {
+            \Log::error('Order resource allocation failed', [
+                'order_id' => $order->id,
+                'message' => $e->getMessage(),
+            ]);
+        }
 
         $this->sendOrderConfirmationEmail($order);
     }
@@ -1644,9 +1682,6 @@ class FrontendController extends Controller
             
             $orderCount = Order::where('user_id', $order->user_id)->count();
             if ($orderCount === 1) {
-                // First order bonus 
-                $pointsEarned += (int) config('loyalty.first_order_bonus', 500);
-                
                 $user = User::find($order->user_id);
                 if ($user->referred_by) {
                     $referrer = User::find($user->referred_by);
@@ -1675,7 +1710,7 @@ class FrontendController extends Controller
         $deliveryRadius = 4;
 
         try {
-            $response = Http::get('https://api.postcodes.io/postcodes/' . $postcode);
+            $response = Http::timeout(5)->get('https://api.postcodes.io/postcodes/' . $postcode);
             
             if (!$response->successful()) {
                 return ['available' => false];
@@ -1794,7 +1829,12 @@ class FrontendController extends Controller
     {
         try {
             Mail::to($order->email)->send(new OrderConfirmationMail($order));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            \Log::error('Order confirmation email failed', [
+                'order_id' => $order->id,
+                'email' => $order->email,
+                'message' => $e->getMessage(),
+            ]);
         }
     }
 

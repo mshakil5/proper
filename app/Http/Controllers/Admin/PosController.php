@@ -68,7 +68,7 @@ class PosController extends Controller
             'user_id'     => $user->id,
             'order_id'    => null,
             'source'      => 'registration_bonus',
-            'point'       => config('loyalty.registration_bonus'),
+            'point'       => config('loyalty.registration_bonus', 500),
             'description' => 'Registration bonus points',
         ]);
 
@@ -77,7 +77,7 @@ class PosController extends Controller
             'name'             => $user->name,
             'phone'            => $user->phone,
             'email'            => $user->email,
-            'available_points' => config('loyalty.registration_bonus'),
+            'available_points' => config('loyalty.registration_bonus', 500),
         ]);
     }
 
@@ -350,9 +350,6 @@ class PosController extends Controller
                 
                 $orderCount = Order::where('user_id', $customerId)->count();
                 if ($orderCount === 1) {
-                    // First order bonus
-                    $pointsEarned += (int) config('loyalty.first_order_bonus', 500);
-                    
                     $user = User::find($customerId);
                     if ($user->referred_by) {
                         $referrer = User::find($user->referred_by);
@@ -380,7 +377,7 @@ class PosController extends Controller
         $deliveryRadius  = 4;
 
         try {
-            $response = Http::get('https://api.postcodes.io/postcodes/' . $postcode);
+            $response = Http::timeout(5)->get('https://api.postcodes.io/postcodes/' . $postcode);
             if (!$response->successful()) return ['available' => false];
 
             $data      = $response->json();
