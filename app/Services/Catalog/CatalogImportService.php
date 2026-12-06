@@ -377,6 +377,9 @@ class CatalogImportService
                 if (count($exact) === 1) {
                     $matches[$index] = $exact[0];
                     $usedDbIds[$exact[0]->id] = true;
+                } elseif ($merged = $this->mergeDuplicateSkuRows($catalogProduct, array_values($candidates))) {
+                    $matches[$index] = $merged;
+                    $usedDbIds[$merged->id] = true;
                 } else {
                     $ambiguous[$index] = array_values($candidates);
                     foreach ($candidates as $product) {
@@ -647,6 +650,87 @@ class CatalogImportService
     }
 
     /**
+     * Merge duplicate rows that share one catalog SKU because they were
+     * split by size (e.g. "BBQ Wings (6 Wings)" / "BBQ Wings (12 Wings)"
+     * against the single EPOS product "BBQ Wings"). The size becomes an
+     * option list on the canonical row; the other rows are archived
+     * (status 0, never deleted). Returns the canonical product, or null
+     * when the candidates are not this safe duplicate pattern.
+     */
+    private function mergeDuplicateSkuRows(array $catalogProduct, array $candidates): ?Product
+    {
+        $skus = array_values($catalogProduct['skus'] ?? []);
+
+        if (count($skus) !== 1 || count($candidates) < 2) {
+            return null;
+        }
+
+        $ref = trim((string) ($skus[0]['ref'] ?? ''));
+        $catalogNorm = $this->norm($catalogProduct['name'] ?? '');
+
+        if ($ref === '' || $catalogNorm === '') {
+            return null;
+        }
+
+        foreach ($candidates as $candidate) {
+            if (trim((string) $candidate->sku_ref) !== $ref) {
+                return null;
+            }
+
+            if (!str_contains($this->norm($candidate->title), $catalogNorm)) {
+                return null;
+            }
+        }
+
+        usort($candidates, fn (Product $a, Product $b) => $a->id <=> $b->id);
+
+        $canonical = null;
+        foreach ($candidates as $candidate) {
+            if (preg_match('/\b6\b/', $candidate->title)) {
+                $canonical = $candidate;
+                break;
+            }
+        }
+        $canonical ??= $candidates[0];
+
+        $name = $this->displayName($catalogProduct['name'] ?? '');
+
+        foreach ($candidates as $row) {
+            if ($row->id === $canonical->id) {
+                continue;
+            }
+
+            $row->status = 0;
+            $row->show_in_menu = 0;
+            $row->sku_ref = null;
+            $row->hubrise_variants = null;
+            $row->archived_at = Carbon::now();
+            $row->title = Str::limit($row->title.' (old)', 250, '');
+            $row->save();
+        }
+
+        if ($name !== '') {
+            $canonical->title = $name;
+        }
+
+        $desiredSlug = Str::slug($canonical->title);
+
+        if ($desiredSlug !== '' && $desiredSlug !== $canonical->slug
+            && !Product::where('slug', $desiredSlug)->where('id', '!=', $canonical->id)->exists()) {
+            $canonical->slug = $desiredSlug;
+        }
+
+        $canonical->status = 1;
+        $canonical->show_in_menu = 1;
+        $canonical->archived_at = null;
+        $canonical->save();
+
+        $this->report['warnings'][] = "Merged duplicate rows for SKU {$ref} into '{$canonical->title}' (other rows archived, not deleted).";
+
+        return $canonical;
+    }
+
+    /**
      * @return array{base_sku:?string, price:float, meal_deal:bool, variants:array}
      */
     private function resolveCatalogVariant(array $catalogProduct): array
@@ -830,7 +914,11 @@ class CatalogImportService
                     'ref' => $ref,
                     'refs' => [],
                     'min' => (int) ($list['min_selections'] ?? 0),
-                    'max' => (int) ($list['max_selections'] ?? 1),
+                    // null max_selections means unlimited in HubRise; keep 0
+                    // instead of defaulting to 1.
+                    'max' => array_key_exists('max_selections', $list) && $list['max_selections'] !== null
+                        ? (int) $list['max_selections']
+                        : 0,
                     'options' => [],
                 ];
             }
