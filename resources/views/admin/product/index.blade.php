@@ -2,11 +2,16 @@
 @section('title', 'Products')
 @section('content')
     <div class="container-fluid" id="newBtnSection">
-        <div class="row mb-3">
+        <div class="row mb-3 g-2">
             <div class="col-auto">
                 <button type="button" class="btn btn-primary" id="newBtn">
                     Add New Product
                 </button>
+            </div>
+            <div class="col-auto">
+                <a href="{{ route('admin.catalog.import') }}" class="btn btn-success">
+                    <i class="ri-upload-cloud-2-line align-bottom me-1"></i> Import Catalog JSON
+                </a>
             </div>
         </div>
     </div>
@@ -127,6 +132,36 @@
                                             step="0.01" min="0" placeholder="0.00">
                                     </div>
                                 </div>
+
+                                <div class="col-md-12">
+                                    <hr>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="mb-0">Product Variants (SKUs)</h6>
+                                        <button type="button" class="btn btn-sm btn-soft-primary" id="addVariantRow">
+                                            <i class="ri-add-line align-bottom me-1"></i> Add Variant
+                                        </button>
+                                    </div>
+                                    <p class="text-muted small mb-2">
+                                        Each variant is a sellable SKU of this product (for example "On its Own" and "Meal Deal").
+                                        It is not a separate product and is not counted in the product list.
+                                    </p>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-bordered align-middle mb-0" id="variantTable">
+                                            <thead>
+                                                <tr>
+                                                    <th style="min-width:140px;">Label</th>
+                                                    <th style="min-width:160px;">SKU Ref</th>
+                                                    <th style="width:110px;">Price £</th>
+                                                    <th class="text-center" style="width:80px;">Meal Deal</th>
+                                                    <th class="text-center" style="width:80px;">Default</th>
+                                                    <th class="text-center" style="width:70px;">Active</th>
+                                                    <th style="width:50px;"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -181,6 +216,7 @@
                                     <th>Price</th>
                                     <th>Category</th>
                                     <th>Reference</th>
+                                    <th>Variants</th>
                                     <th>Stock</th>
                                     <th>In Option</th>
                                     <th>Action</th>
@@ -207,6 +243,7 @@
                                     <th>Price</th>
                                     <th>Category</th>
                                     <th>Reference</th>
+                                    <th>Variants</th>
                                     <th>Stock</th>
                                     <th>In Option</th>
                                     <th>Action</th>
@@ -253,11 +290,70 @@
                     { data: 'price', name: 'price' },
                     { data: 'category_name', name: 'category_name' },
                     { data: 'sku_ref', name: 'sku_ref' },
+                    { data: 'variants', name: 'variants', orderable: false, searchable: false },
                     { data: 'stock_status', name: 'stock_status', orderable: false, searchable: false },
                     { data: 'sidebar', name: 'sidebar', orderable: false, searchable: false },
                     { data: 'action', name: 'action', orderable: false, searchable: false }
                 ]
             });
+        }
+
+        function escHtml(value) {
+            return $('<div>').text(value == null ? '' : value).html();
+        }
+
+        function variantRowHtml(v) {
+            v = v || {};
+            var active = v.is_active === undefined ? true : !!Number(v.is_active);
+            var def = !!Number(v.is_default);
+            var meal = v.attribute_type === 'meal_deal';
+            var price = (v.price !== undefined && v.price !== null) ? v.price : '';
+
+            return '<tr>' +
+                '<td><input type="hidden" class="v-id" value="' + (v.id || '') + '">' +
+                '<input type="text" class="form-control form-control-sm v-label" placeholder="On its Own / Meal Deal" value="' + escHtml(v.attribute_name || '') + '"></td>' +
+                '<td><input type="text" class="form-control form-control-sm v-sku" placeholder="e.g. 614s6273" value="' + escHtml(v.sku_ref || '') + '"></td>' +
+                '<td><input type="number" step="0.01" min="0" class="form-control form-control-sm v-price" value="' + escHtml(price) + '"></td>' +
+                '<td class="text-center"><input type="checkbox" class="form-check-input v-meal"' + (meal ? ' checked' : '') + '></td>' +
+                '<td class="text-center"><input type="radio" class="form-check-input v-default" name="variant_default"' + (def ? ' checked' : '') + '></td>' +
+                '<td class="text-center"><input type="checkbox" class="form-check-input v-active"' + (active ? ' checked' : '') + '></td>' +
+                '<td class="text-end"><button type="button" class="btn btn-sm btn-soft-danger remove-variant"><i class="ri-delete-bin-line"></i></button></td>' +
+                '</tr>';
+        }
+
+        function renderVariants(list) {
+            var $body = $('#variantTable tbody').empty();
+
+            if (!list || !list.length) {
+                $body.append(variantRowHtml({ is_active: 1, is_default: 1 }));
+                return;
+            }
+
+            if (!list.some(function (v) { return Number(v.is_default); })) {
+                list[0].is_default = 1;
+            }
+
+            list.forEach(function (v) { $body.append(variantRowHtml(v)); });
+        }
+
+        function collectVariants() {
+            var rows = [];
+
+            $('#variantTable tbody tr').each(function (i) {
+                var $r = $(this);
+                rows.push({
+                    id: $r.find('.v-id').val() || null,
+                    attribute_name: $.trim($r.find('.v-label').val()),
+                    sku_ref: $.trim($r.find('.v-sku').val()),
+                    price: $r.find('.v-price').val(),
+                    attribute_type: $r.find('.v-meal').is(':checked') ? 'meal_deal' : 'other',
+                    is_default: $r.find('.v-default').is(':checked') ? 1 : 0,
+                    is_active: $r.find('.v-active').is(':checked') ? 1 : 0,
+                    sort_order: i
+                });
+            });
+
+            return rows;
         }
 
         $(document).ready(function() {
@@ -377,6 +473,7 @@
                 form_data.append("has_attribute", $("#has_attribute").is(':checked') ? 1 : 0);
                 form_data.append("attribute_name", $("#attribute_name").val());
                 form_data.append("attribute_price", $("#attribute_price").val());
+                form_data.append("variants", JSON.stringify(collectVariants()));
                 
                 var imageInput = document.getElementById('image');
                 if (imageInput.files && imageInput.files[0]) {
@@ -458,6 +555,19 @@
                 });
             });
 
+            $(document).on('click', '#addVariantRow', function() {
+                $('#variantTable tbody').append(variantRowHtml({ is_active: 1, is_default: 0 }));
+            });
+
+            $(document).on('click', '.remove-variant', function() {
+                if ($('#variantTable tbody tr').length <= 1) {
+                    showError('A product needs at least one variant.');
+                    return;
+                }
+
+                $(this).closest('tr').remove();
+            });
+
             $("#removeImageBtn").click(function(e) {
                 e.preventDefault();
                 if (!currentProductId) return;
@@ -489,6 +599,16 @@
                 $("#attribute_price").val(data.attribute_price || '0.00');
                 
                 toggleAttributeFields();
+
+                var variants = Array.isArray(data.variants) ? data.variants : [];
+                renderVariants(variants.length ? variants : [{
+                    sku_ref: data.sku_ref,
+                    price: data.price,
+                    attribute_name: '',
+                    attribute_type: 'other',
+                    is_active: 1,
+                    is_default: 1
+                }]);
                 
                 $("#codeid").val(data.id);
                 
@@ -518,6 +638,7 @@
                 $("#attribute_name").val('');
                 $("#attribute_price").val('');
                 toggleAttributeFields();
+                renderVariants([]);
                 $("#addBtn").val('Create').html('Create');
                 $("#cardTitle").text('Add new Product');
                 currentProductId = null;

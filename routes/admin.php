@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminProfileController;
 use App\Http\Controllers\Admin\BlockedCustomerController;
 use App\Http\Controllers\Admin\BlockedCustomerOrderController;
+use App\Http\Controllers\Admin\CatalogImportController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\CompanyDetailsController;
@@ -142,6 +143,12 @@ Route::group(['prefix' =>'admin/', 'middleware' => ['auth', 'is_admin']], functi
 
     Route::post('/products-reorder', [ProductController::class, 'reorder'])->name('product.reorder');
     Route::get('/products-sort/{category_id}', [ProductController::class, 'sortView'])->name('product.sort');
+
+    // HubRise catalog import
+    Route::get('/catalog-import', [CatalogImportController::class, 'index'])->name('admin.catalog.import');
+    Route::post('/catalog-import/preview', [CatalogImportController::class, 'preview'])->name('admin.catalog.import.preview');
+    Route::post('/catalog-import/apply', [CatalogImportController::class, 'apply'])->name('admin.catalog.import.apply');
+    Route::post('/catalog-import/cancel', [CatalogImportController::class, 'cancel'])->name('admin.catalog.import.cancel');
 
     // Product Option
     Route::get('/product/options/{id}', [ProductOptionController::class, 'index'])->name('product.options');

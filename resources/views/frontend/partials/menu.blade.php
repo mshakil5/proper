@@ -72,7 +72,7 @@
                                         data-image="{{ $product->image }}"
                                         data-sku-ref="{{ $product->sku_ref }}"
                                         data-category="{{ $category->name }}"
-                                        data-has-options="{{ $product->options()->exists() ? 1 : 0 }}"
+                                        data-has-options="{{ $product->activeOptions()->exists() ? 1 : 0 }}"
                                         >Add to Order</a>
                                     @else
                                     <a href="javascript:void(0)" class="btn btn-outline-dark fw-bold btn-rounded">Out of Stock</a>

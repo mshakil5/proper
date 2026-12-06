@@ -22,6 +22,7 @@ use App\Models\OrderItemOption;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductOptionItem;
+use App\Models\ProductVariant;
 use App\Models\Section;
 use App\Models\Slider;
 use App\Models\User;
@@ -125,7 +126,7 @@ class FrontendController extends Controller
 
     public function productDetails($slug)
     {
-        $product = Product::with('category', 'tag', 'options.items.product')
+        $product = Product::with('category', 'tag', 'activeOptions.activeItems.product')
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -323,7 +324,7 @@ class FrontendController extends Controller
 
     public function product(Request $request)
     {
-        $product = Product::with('category', 'tag', 'options.items.product')->find($request->id);
+        $product = Product::with('category', 'tag', 'activeOptions.activeItems.product')->find($request->id);
 
         if (!$product) {
             return response()->json(['error' => 'Product not found'], 404);
@@ -889,9 +890,15 @@ class FrontendController extends Controller
             if ($item['type'] === 'custom' && !empty($item['options'])) {
                 foreach ($item['options'] as $optionName => $optionValues) {
                     foreach ($optionValues as $opt) {
-                        $optionItem = ProductOptionItem::where('hubrise_option_ref', $opt['hubriseOptionRef'])
-                            ->first();
-                        
+                        $optionQuery = ProductOptionItem::where('hubrise_option_ref', $opt['hubriseOptionRef'] ?? null);
+
+                        if (!empty($opt['productId'])) {
+                            $optionQuery->where('product_id', $opt['productId']);
+                        }
+
+                        $optionItem = $optionQuery->first()
+                            ?: ProductOptionItem::where('hubrise_option_ref', $opt['hubriseOptionRef'] ?? null)->first();
+
                         if ($optionItem) {
                             $optionPrice += $optionItem->override_price;
                         }
@@ -911,7 +918,8 @@ class FrontendController extends Controller
                 'optionPrice' => $optionPrice,
                 'unitPrice' => $itemPrice + $optionPrice + $attributePrice,
                 'totalPrice' => $totalItemPrice,
-                'options' => $item['options'] ?? []
+                'options' => $item['options'] ?? [],
+                'attribute' => ($item['type'] ?? null) === 'custom' && !empty($item['attribute']),
             ];
         }
 
@@ -1418,7 +1426,7 @@ class FrontendController extends Controller
                     'order_id' => $order->id,
                     'product_id' => $item['productId'],
                     'product_name' => $item['product']->title,
-                    'sku_ref' => $item['product']->sku_ref,
+                    'sku_ref' => $this->orderSkuRef($item['product'], !empty($item['attribute'])),
                     'quantity' => $item['quantity'],
                     'price' => $item['unitPrice'],
                     'total' => $item['totalPrice']
@@ -1443,6 +1451,21 @@ class FrontendController extends Controller
         });
     }
 
+    private function orderSkuRef(Product $product, bool $withAttribute): ?string
+    {
+        if ($withAttribute && $product->has_attribute && $product->attribute_sku_ref) {
+            $variant = ProductVariant::where('product_id', $product->id)
+                ->where('sku_ref', $product->attribute_sku_ref)
+                ->first();
+
+            if ($variant) {
+                return $variant->sku_ref;
+            }
+        }
+
+        return $product->sku_ref;
+    }
+
     private function pushOrderToHubRise($order, $calculationData)
     {
         $accessToken = config('services.hubrise.access_token');
@@ -1456,7 +1479,7 @@ class FrontendController extends Controller
         foreach ($calculationData['cartItems'] as $item) {
             $itemData = [
                 'product_name' => $item['product']->title,
-                'sku_ref' => $item['product']->sku_ref,
+                'sku_ref' => $this->orderSkuRef($item['product'], !empty($item['attribute'])),
                 'price' => number_format($item['unitPrice'], 2, '.', '') . ' GBP',
                 'quantity' => $item['quantity'],
                 'options' => []
@@ -1466,10 +1489,10 @@ class FrontendController extends Controller
                 foreach ($item['options'] as $optionName => $optionValues) {
                     foreach ($optionValues as $opt) {
                         $itemData['options'][] = [
-                            'option_list_name' => 'Option',
+                            'option_list_name' => $optionName,
                             'name' => $opt['title'],
                             'ref' => (string)($opt['hubriseOptionRef'] ?? ''),
-                            'price' => '0.00 GBP'
+                            'price' => number_format((float)($opt['price'] ?? 0), 2, '.', '') . ' GBP'
                         ];
                     }
                 }

@@ -10,11 +10,15 @@ class ProductOptionItem extends Model
         'product_option_id',
         'product_id',
         'override_price',
-        'hubrise_option_ref'
+        'hubrise_option_ref',
+        'is_active',
+        'display_name',
+        'size',
     ];
 
     protected $casts = [
-        'override_price' => 'decimal:2'
+        'override_price' => 'decimal:2',
+        'is_active' => 'boolean',
     ];
 
     public function productOption()

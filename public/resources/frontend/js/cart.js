@@ -805,7 +805,7 @@ $(function () {
                 let pid   = Number($(this).data('product-id')) || null;
                 let href  = $(this).data('hubrise-option-ref') || '';
                 extraPrice += price;
-                let name = $(this).attr('name');
+                let name = $(this).closest('.product-section').data('option-name') || $(this).attr('name');
                 if (!options[name]) options[name] = [];
                 options[name].push({ title: label, price: price, productId: pid, hubriseOptionRef: href });
             });
@@ -816,7 +816,7 @@ $(function () {
                     let price = Number($(this).data('price')) || 0;
                     let title = $(this).data('title');
                     let itemId = Number($(this).data('item-id')) || null;
-                    let name = 'option_' + $(this).closest('.product-section').data('option-id');
+                    let name = $(this).closest('.product-section').data('option-name') || 'option_' + $(this).closest('.product-section').data('option-id');
                     extraPrice += price * qty;
                     if (!options[name]) options[name] = [];
                     for (let i = 0; i < qty; i++) {
@@ -832,7 +832,7 @@ $(function () {
                 let pid   = Number($(this).data('product-id')) || null;
                 let href  = $(this).data('hubrise-option-ref') || '';
                 extraPrice += price;
-                let name = $(this).attr('name');
+                let name = $(this).closest('.product-section').data('option-name') || $(this).attr('name');
                 if (!options[name]) options[name] = [];
                 options[name].push({ title: label, price: price, productId: pid, hubriseOptionRef: href });
             });
@@ -843,7 +843,7 @@ $(function () {
                     let price = Number($(this).data('price')) || 0;
                     let title = $(this).data('title');
                     let itemId = Number($(this).data('item-id')) || null;
-                    let name = 'option_' + $(this).closest('.product-section').data('option-id');
+                    let name = $(this).closest('.product-section').data('option-name') || 'option_' + $(this).closest('.product-section').data('option-id');
                     extraPrice += price * qty;
                     if (!options[name]) options[name] = [];
                     for (let i = 0; i < qty; i++) {

@@ -92,10 +92,10 @@
                         </div>
                     @endif
 
-                    @if ($product->options->count() > 0)
+                    @if ($product->activeOptions->count() > 0)
                         <div class="options-section">
                             <h3 class="fs-5 fw-bold mb-3">Options</h3>
-                            @foreach ($product->options as $option)
+                            @foreach ($product->activeOptions as $option)
                                 <div class="product-section mb-4">
                                     <div class="product-section-title mb-2">
                                         <i class="fas fa-layer-group"></i>
@@ -105,7 +105,7 @@
                                         @endif
                                     </div>
                                     <div class="option-group">
-                                        @foreach ($option->items as $item)
+                                        @foreach ($option->activeItems as $item)
                                             <div class="option-item">
                                                 <input type="{{ $option->type === 'single' ? 'radio' : 'checkbox' }}"
                                                     name="option_{{ $option->id }}" value="{{ $item->product_id }}"

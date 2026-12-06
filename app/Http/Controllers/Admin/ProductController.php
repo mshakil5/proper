@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Category;
 use App\Models\Tag;
 use Illuminate\Support\Str;
 use DataTables;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Facades\Image;
 
 class ProductController extends Controller
@@ -18,6 +20,7 @@ class ProductController extends Controller
         if ($request->ajax()) {
             $products = Product::select(['id','title','price','status','image','category_id','show_in_menu','stock_status', 'sku_ref'])
             ->with('category')
+            ->withCount('variants')
             ->when($request->category_id, function($q) use ($request) {
                 $q->where('category_id', $request->category_id);
             })
@@ -36,6 +39,13 @@ class ProductController extends Controller
                 })
                 ->addColumn('category_name', function($row){
                     return $row->category->name ?? '-';
+                })
+                ->addColumn('variants', function($row){
+                    $count = (int) ($row->variants_count ?? 0);
+                    if ($count === 0) {
+                        return '<span class="badge bg-warning-subtle text-warning">No SKU</span>';
+                    }
+                    return '<span class="badge bg-info-subtle text-info">'.$count.' SKU'.($count > 1 ? 's' : '').'</span>';
                 })
                 ->addColumn('image', function($row){
                     $src = $row->image ? asset($row->image) : asset('/placeholder.webp');
@@ -120,7 +130,7 @@ class ProductController extends Controller
                 ->filterColumn('sku_ref', function($query, $keyword) {
                     $query->where('sku_ref', 'like', "%{$keyword}%");
                 })
-                ->rawColumns(['status','action','image','sidebar','stock_status'])
+                ->rawColumns(['status','action','image','sidebar','stock_status','variants'])
                 ->make(true);
         }
 
@@ -199,12 +209,15 @@ class ProductController extends Controller
         }
 
         $product->save();
+        $this->syncVariants($product, $this->variantRows($request));
+
         return response()->json(['message' => 'Product created successfully!'], 200);
     }
 
     public function edit($id)
     {
-        $product = Product::findOrFail($id);
+        $product = Product::with('variants')->findOrFail($id);
+
         return response()->json($product);
     }
 
@@ -287,6 +300,8 @@ class ProductController extends Controller
         }
 
         $product->save();
+        $this->syncVariants($product, $this->variantRows($request));
+
         return response()->json(['message' => 'Product updated successfully!'], 200);
     }
 
@@ -347,5 +362,206 @@ class ProductController extends Controller
             Product::where('id', $id)->update(['sl' => $index + 1]);
         }
         return response()->json(['message' => 'Order updated successfully.']);
+    }
+
+    /**
+     * Decode the variant rows posted by the admin form.
+     */
+    private function variantRows(Request $request): array
+    {
+        $raw = $request->input('variants');
+
+        if (is_string($raw)) {
+            $raw = json_decode($raw, true);
+        }
+
+        return is_array($raw) ? $raw : [];
+    }
+
+    /**
+     * Persist the variant table for a product. The product row keeps its
+     * legacy columns in sync so checkout/POS keep working unchanged.
+     */
+    private function syncVariants(Product $product, array $rows): void
+    {
+        $clean = [];
+
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $sku = trim((string) ($row['sku_ref'] ?? ''));
+
+            if ($sku === '') {
+                continue;
+            }
+
+            $clean[] = [
+                'id' => !empty($row['id']) ? (int) $row['id'] : null,
+                'sku_ref' => $sku,
+                'attribute_name' => trim((string) ($row['attribute_name'] ?? '')),
+                'price' => round((float) ($row['price'] ?? 0), 2),
+                'attribute_type' => (($row['attribute_type'] ?? '') === 'meal_deal') ? 'meal_deal' : 'other',
+                'is_active' => (int) ($row['is_active'] ?? 0) === 1,
+                'wants_default' => (int) ($row['is_default'] ?? 0) === 1,
+                'sort_order' => isset($row['sort_order']) ? (int) $row['sort_order'] : count($clean),
+            ];
+        }
+
+        if (empty($clean)) {
+            $existing = ProductVariant::where('product_id', $product->id)->orderBy('sort_order')->get();
+
+            if ($existing->isNotEmpty()) {
+                // No variant table submitted: keep the stored variants and
+                // re-derive the legacy columns from them.
+                $default = $existing->firstWhere('is_default', true) ?: $existing->first();
+                $meal = $existing->firstWhere('attribute_type', 'meal_deal');
+
+                $this->syncLegacyColumns($product, $default, $meal);
+
+                return;
+            }
+
+            $sku = trim((string) $product->sku_ref);
+
+            if ($sku === '') {
+                return;
+            }
+
+            $variant = $product->variants()->create([
+                'sku_ref' => $sku,
+                'price' => round((float) $product->price, 2),
+                'is_active' => true,
+                'is_default' => true,
+                'attribute_type' => 'other',
+                'attribute_name' => null,
+                'sort_order' => 0,
+            ]);
+
+            $this->syncLegacyColumns($product, $variant, null);
+
+            return;
+        }
+
+        $seen = [];
+
+        foreach ($clean as $row) {
+            if (isset($seen[$row['sku_ref']])) {
+                throw ValidationException::withMessages([
+                    'variants' => 'The SKU ref '.$row['sku_ref'].' is used twice in this product.',
+                ]);
+            }
+
+            $seen[$row['sku_ref']] = true;
+        }
+
+        $taken = ProductVariant::whereIn('sku_ref', array_column($clean, 'sku_ref'))
+            ->where('product_id', '!=', $product->id)
+            ->first();
+
+        if ($taken) {
+            throw ValidationException::withMessages([
+                'variants' => 'The SKU ref '.$taken->sku_ref.' already belongs to another product.',
+            ]);
+        }
+
+        $defaultIndex = null;
+
+        foreach ($clean as $index => $row) {
+            if ($row['wants_default'] && $row['is_active'] && $row['attribute_type'] !== 'meal_deal') {
+                $defaultIndex = $index;
+                break;
+            }
+        }
+
+        if ($defaultIndex === null) {
+            foreach ($clean as $index => $row) {
+                if ($row['is_active'] && $row['attribute_type'] !== 'meal_deal') {
+                    $defaultIndex = $index;
+                    break;
+                }
+            }
+        }
+
+        if ($defaultIndex === null) {
+            foreach ($clean as $index => $row) {
+                if ($row['is_active']) {
+                    $defaultIndex = $index;
+                    break;
+                }
+            }
+        }
+
+        if ($defaultIndex === null) {
+            $defaultIndex = 0;
+        }
+
+        $keep = [];
+
+        foreach ($clean as $index => $row) {
+            $variant = $row['id']
+                ? ProductVariant::where('product_id', $product->id)->find($row['id'])
+                : ProductVariant::where('product_id', $product->id)->where('sku_ref', $row['sku_ref'])->first();
+
+            $attributes = [
+                'sku_ref' => $row['sku_ref'],
+                'price' => $row['price'],
+                'is_active' => $row['is_active'],
+                'is_default' => $index === $defaultIndex,
+                'attribute_type' => $row['attribute_type'],
+                'attribute_name' => $row['attribute_name'] !== '' ? $row['attribute_name'] : null,
+                'sort_order' => $row['sort_order'],
+            ];
+
+            if ($variant) {
+                $variant->fill($attributes);
+
+                if ($variant->isDirty()) {
+                    $variant->save();
+                }
+            } else {
+                $variant = $product->variants()->create($attributes);
+            }
+
+            $keep[] = $variant->id;
+        }
+
+        ProductVariant::where('product_id', $product->id)
+            ->whereNotIn('id', $keep)
+            ->delete();
+
+        $default = $clean[$defaultIndex];
+        $meal = null;
+
+        foreach ($clean as $row) {
+            if ($row['attribute_type'] === 'meal_deal') {
+                $meal = $row;
+                break;
+            }
+        }
+
+        $this->syncLegacyColumns($product, $default, $meal);
+    }
+
+    /**
+     * Mirror the chosen variants into the legacy product columns used by the
+     * storefront, cart and POS today.
+     */
+    private function syncLegacyColumns(Product $product, mixed $default, mixed $meal): void
+    {
+        $defaultSku = is_array($default) ? $default['sku_ref'] : $default->sku_ref;
+        $defaultPrice = (float) (is_array($default) ? $default['price'] : $default->price);
+        $mealSku = $meal ? (is_array($meal) ? $meal['sku_ref'] : $meal->sku_ref) : null;
+        $mealName = $meal ? (is_array($meal) ? $meal['attribute_name'] : $meal->attribute_name) : null;
+        $mealPrice = $meal ? (float) (is_array($meal) ? $meal['price'] : $meal->price) : 0.0;
+
+        $product->sku_ref = $defaultSku;
+        $product->price = $defaultPrice;
+        $product->has_attribute = $mealSku ? 1 : 0;
+        $product->attribute_name = $mealSku ? ($mealName !== '' && $mealName !== null ? $mealName : 'Meal Deal') : null;
+        $product->attribute_price = $mealSku ? max(0, round($mealPrice - $defaultPrice, 2)) : 0;
+        $product->attribute_sku_ref = $mealSku;
+        $product->save();
     }
 }

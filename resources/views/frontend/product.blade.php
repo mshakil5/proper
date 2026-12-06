@@ -48,8 +48,9 @@
                 </div>
 
                 <div id="optionsContainer" style="display: none;">
-                    @forelse($product->options->sortBy('sort_order') as $option)
+                    @forelse($product->activeOptions as $option)
                         <div class="product-section" data-option-id="{{ $option->id }}"
+    data-option-name="{{ $option->name }}"
                             data-required="{{ $option->is_required ? 1 : 0 }}"
                             data-max="{{ $option->type === 'single' ? 1 : $option->max_select }}">
                             <div class="product-section-title">
@@ -66,7 +67,7 @@
                             @endif
 
                             <div class="option-group">
-                                @foreach ($option->items->sortBy('override_price') as $item)
+                                @foreach ($option->activeItems->sortBy('override_price') as $item)
                                     <div class="option-item"
                                         data-is-sauce="{{ strtolower($option->name) === 'sauce options' ? '1' : '0' }}">
                                         @if (strtolower($option->name) === 'sauce options')
@@ -122,6 +123,7 @@
             @else
                 @forelse($product->options->sortBy('sort_order') as $option)
                     <div class="product-section" data-option-id="{{ $option->id }}"
+    data-option-name="{{ $option->name }}"
                         data-required="{{ $option->is_required ? 1 : 0 }}"
                         data-max="{{ $option->type === 'single' ? 1 : $option->max_select }}">
                         <div class="product-section-title">
