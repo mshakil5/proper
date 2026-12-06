@@ -564,7 +564,6 @@ class CatalogImportService
                     'old_sku' => $oldSku,
                     'new_sku' => (string) $product->sku_ref,
                     'status' => (int) $product->status,
-                    'meal_deal' => $variant['meal_deal'],
                 ];
 
                 if ($this->options['update_prices'] && abs($oldPrice - (float) $product->price) >= 0.001) {
@@ -592,7 +591,6 @@ class CatalogImportService
                 'price' => (float) $product->price,
                 'sku_ref' => $product->sku_ref,
                 'status' => (int) $product->status,
-                'meal_deal' => $variant['meal_deal'],
                 'image' => $product->image,
             ];
 
@@ -731,7 +729,7 @@ class CatalogImportService
     }
 
     /**
-     * @return array{base_sku:?string, price:float, meal_deal:bool, variants:array}
+     * @return array{base_sku:?string, price:float, variants:array}
      */
     private function resolveCatalogVariant(array $catalogProduct): array
     {
@@ -779,7 +777,6 @@ class CatalogImportService
             return [
                 'base_sku' => (string) ($base['ref'] ?? ''),
                 'price' => $basePrice,
-                'meal_deal' => true,
                 'variants' => $variants,
             ];
         }
@@ -791,7 +788,6 @@ class CatalogImportService
         return [
             'base_sku' => (string) ($base['ref'] ?? ''),
             'price' => $basePrice,
-            'meal_deal' => false,
             'variants' => $variants,
         ];
     }

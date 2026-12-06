@@ -2506,7 +2506,6 @@
                         options: i.options || null,
                         variantId: i.variantId || null,
                         skuRef: i.skuRef || '',
-                        mealDeal: i.attribute || false,
                     })),
                     paymentMethod: 'cash',
                     notes: $('#posNotes').val().trim(),

@@ -292,7 +292,7 @@ class PosController extends Controller
             }
         }
 
-        if (!empty($item['mealDeal']) || !empty($item['attribute'])) {
+        if (!empty($item['mealDeal'])) {
             $variant = $variants->firstWhere('attribute_type', 'meal_deal');
             if ($variant) {
                 return $variant;

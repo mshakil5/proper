@@ -109,7 +109,6 @@
                                             <th>Category</th>
                                             <th>Price</th>
                                             <th>SKU ref</th>
-                                            <th>Meal deal</th>
                                             <th>Status</th>
                                         </tr>
                                     </thead>
@@ -134,7 +133,6 @@
                                                         {{ $item['new_sku'] ?: '-' }}
                                                     @endif
                                                 </td>
-                                                <td>{{ $item['meal_deal'] ? 'Yes' : 'No' }}</td>
                                                 <td>{{ $item['status'] ? 'Active' : 'Off' }}</td>
                                             </tr>
                                         @endforeach
@@ -153,7 +151,6 @@
                                             <th>Category</th>
                                             <th>Price</th>
                                             <th>SKU ref</th>
-                                            <th>Meal deal</th>
                                             <th>Status</th>
                                         </tr>
                                     </thead>
@@ -164,7 +161,6 @@
                                                 <td>{{ $item['category'] }}</td>
                                                 <td>£{{ number_format($item['price'], 2) }}</td>
                                                 <td>{{ $item['sku_ref'] ?: '-' }}</td>
-                                                <td>{{ $item['meal_deal'] ? 'Yes' : 'No' }}</td>
                                                 <td>{{ $item['status'] ? 'Active' : 'Off' }}</td>
                                             </tr>
                                         @endforeach
