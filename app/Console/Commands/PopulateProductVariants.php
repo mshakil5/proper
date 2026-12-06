@@ -231,8 +231,6 @@ class PopulateProductVariants extends Command
                 $row->show_in_menu = 0;
                 $row->sku_ref = null;
                 $row->hubrise_variants = null;
-                $row->attribute_sku_ref = null;
-                $row->has_attribute = 0;
                 $row->archived_at = now();
                 $row->title = Str::limit($oldTitle . ' (old)', 250, '');
                 $row->save();
@@ -336,10 +334,6 @@ class PopulateProductVariants extends Command
                 $product->price = $default->price;
             }
 
-            $product->has_attribute = $meal ? 1 : 0;
-            $product->attribute_name = $meal?->attribute_name;
-            $product->attribute_price = $meal && $default ? round((float) $meal->price - (float) $default->price, 2) : 0;
-            $product->attribute_sku_ref = $meal?->sku_ref;
             $product->source = 'hubrise';
             $product->save();
 

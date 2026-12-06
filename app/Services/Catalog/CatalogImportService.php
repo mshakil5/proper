@@ -547,18 +547,6 @@ class CatalogImportService
                     $product->show_in_menu = 1;
                 }
 
-                if ($variant['meal_deal']) {
-                    $product->has_attribute = 1;
-                    $product->attribute_name = $variant['attribute_name'];
-                    $product->attribute_price = $variant['attribute_price'];
-                    $product->attribute_sku_ref = $variant['attribute_sku'];
-                } else {
-                    $product->has_attribute = 0;
-                    $product->attribute_name = null;
-                    $product->attribute_price = 0;
-                    $product->attribute_sku_ref = null;
-                }
-
                 $product->save();
 
                 $this->syncProductVariants($catalogProduct, $product);
@@ -659,7 +647,7 @@ class CatalogImportService
     }
 
     /**
-     * @return array{base_sku:?string, price:float, meal_deal:bool, attribute_name:?string, attribute_price:float, attribute_sku:?string, variants:array}
+     * @return array{base_sku:?string, price:float, meal_deal:bool, variants:array}
      */
     private function resolveCatalogVariant(array $catalogProduct): array
     {
@@ -708,9 +696,6 @@ class CatalogImportService
                 'base_sku' => (string) ($base['ref'] ?? ''),
                 'price' => $basePrice,
                 'meal_deal' => true,
-                'attribute_name' => $this->displayName($meal['name'] ?? '') ?: 'Meal Deal',
-                'attribute_price' => $delta,
-                'attribute_sku' => (string) ($meal['ref'] ?? ''),
                 'variants' => $variants,
             ];
         }
@@ -723,17 +708,14 @@ class CatalogImportService
             'base_sku' => (string) ($base['ref'] ?? ''),
             'price' => $basePrice,
             'meal_deal' => false,
-            'attribute_name' => null,
-            'attribute_price' => 0,
-            'attribute_sku' => null,
             'variants' => $variants,
         ];
     }
 
     /**
      * Create/update one product_variants row per catalog SKU and keep the
-     * legacy columns (sku_ref / attribute_*) pointing at the default and
-     * meal-deal variants for the pages that still read them.
+     * product sku_ref / price columns pointing at the default variant
+     * (used for menu cards/feeds).
      */
     private function syncProductVariants(array $catalogProduct, Product $product): void
     {
@@ -791,10 +773,6 @@ class CatalogImportService
             $product->price = $default->price;
         }
 
-        $product->has_attribute = $meal ? 1 : 0;
-        $product->attribute_name = $meal?->attribute_name;
-        $product->attribute_price = $meal && $default ? round((float) $meal->price - (float) $default->price, 2) : 0;
-        $product->attribute_sku_ref = $meal?->sku_ref;
         $product->source = 'hubrise';
         $product->normalized_title = $this->norm($product->title);
         $product->save();
@@ -815,10 +793,6 @@ class CatalogImportService
             'status' => $this->options['activate_products'] ? 1 : 0,
             'show_in_menu' => 1,
             'stock_status' => 'in_stock',
-            'has_attribute' => $variant['meal_deal'] ? 1 : 0,
-            'attribute_name' => $variant['attribute_name'],
-            'attribute_price' => $variant['attribute_price'],
-            'attribute_sku_ref' => $variant['attribute_sku'],
             'created_by' => 'catalog-import',
             'source' => 'hubrise',
         ]);

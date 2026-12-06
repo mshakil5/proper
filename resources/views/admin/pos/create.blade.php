@@ -558,14 +558,14 @@
             box-shadow: 0 0 0 3px var(--pos-danger) inset !important;
         }
 
-        .attr-choice-row {
+        .variant-choice-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
             margin-bottom: 20px;
         }
 
-        .attr-choice-btn {
+        .variant-choice-btn {
             padding: 18px 12px;
             border-radius: 12px;
             border: 2px solid var(--pos-border);
@@ -575,22 +575,22 @@
             transition: all .15s;
         }
 
-        .attr-choice-btn:hover {
+        .variant-choice-btn:hover {
             border-color: var(--pos-accent);
         }
 
-        .attr-choice-btn.selected {
+        .variant-choice-btn.selected {
             border-color: var(--pos-accent);
             background: var(--pos-accent-dim);
         }
 
-        .attr-choice-btn .attr-label {
+        .variant-choice-btn .variant-label {
             font-size: 15px;
             font-weight: 800;
             color: var(--pos-text);
         }
 
-        .attr-choice-btn .attr-sub {
+        .variant-choice-btn .variant-sub {
             font-size: 13px;
             color: var(--pos-muted);
             margin-top: 4px;
@@ -1336,11 +1336,11 @@
                         @foreach ($cat->products as $product)
                             <div class="prod-btn" data-color="{{ $ci % 10 }}" data-cat="{{ $cat->id }}"
                                 data-id="{{ $product->id }}" data-name="{{ strtolower($product->title) }}"
-                                data-has-options="{{ $product->options()->exists() ? 1 : 0 }}"
-                                data-has-attr="{{ $product->has_attribute ? 1 : 0 }}"
+                                data-has-options="{{ $product->activeOptions()->exists() ? 1 : 0 }}"
+                                data-has-variants="{{ $product->activeVariants->count() > 1 ? 1 : 0 }}"
                                 style="display:none; background: {{ $catColors[$ci % count($catColors)] }};">
 
-                                @if ($product->options()->exists())
+                                @if ($product->activeOptions()->exists())
                                     <div class="prod-badge">+ Options</div>
                                 @endif
 
@@ -1441,9 +1441,9 @@
                 $products = [];
                 foreach ($cat->products as $p) {
                     $optionGroups = [];
-                    foreach ($p->options as $opt) {
+                    foreach ($p->activeOptions as $opt) {
                         $items = [];
-                        foreach ($opt->items->sortBy('override_price') as $oi) {
+                        foreach ($opt->activeItems->sortBy('override_price') as $oi) {
                             $items[] = [
                                 'id'        => $oi->id,
                                 'title'     => $oi->product->title ?? 'Unknown',
@@ -1453,24 +1453,33 @@
                             ];
                         }
                         $optionGroups[] = [
-                            'id'       => $opt->id,
-                            'name'     => $opt->name,
-                            'type'     => $opt->type,
-                            'required' => (bool)$opt->is_required,
-                            'max'      => $opt->max_select ?? 1,
-                            'items'    => $items,
+                            'id'        => $opt->id,
+                            'name'      => $opt->name,
+                            'type'      => $opt->type,
+                            'required'  => (bool)$opt->is_required,
+                            'max'       => $opt->max_select ?? 1,
+                            'variantId' => $opt->variant_id,
+                            'items'     => $items,
+                        ];
+                    }
+                    $variantArr = [];
+                    foreach ($p->activeVariants as $v) {
+                        $variantArr[] = [
+                            'id'        => $v->id,
+                            'name'      => $v->attribute_name ?: 'Standard',
+                            'price'     => (float) $v->price,
+                            'skuRef'    => $v->sku_ref ?? '',
+                            'isDefault' => (bool) $v->is_default,
                         ];
                     }
                     $products[] = [
-                        'id'           => $p->id,
-                        'title'        => $p->title,
-                        'price'        => (float)$p->price,
-                        'skuRef'       => $p->sku_ref ?? '',
-                        'hasAttribute' => (bool)$p->has_attribute,
-                        'attrName'     => $p->attribute_name ?? '',
-                        'attrPrice'    => (float)($p->attribute_price ?? 0),
-                        'hasOptions'   => $p->options->isNotEmpty(),
-                        'options'      => $optionGroups,
+                        'id'         => $p->id,
+                        'title'      => $p->title,
+                        'price'      => (float)$p->price,
+                        'skuRef'     => $p->sku_ref ?? '',
+                        'variants'   => $variantArr,
+                        'hasOptions' => $p->activeOptions->isNotEmpty(),
+                        'options'    => $optionGroups,
                     ];
                 }
                 $catData[] = ['id' => $cat->id, 'name' => $cat->name, 'products' => $products];
@@ -1546,7 +1555,7 @@
             let selectedCatId = null;
             let currentProduct = null;
             let currentOptions = {};
-            let currentAttr = null;
+            let currentVariant = null;
             let cart = [];
             let deliveryCharge = 0;
             let selectedTime = null;
@@ -1911,11 +1920,11 @@
                 currentProduct = cat.products.find(p => p.id === id);
                 if (!currentProduct) return;
                 currentOptions = {};
-                currentAttr = null;
+                currentVariant = getDefaultVariant(currentProduct);
 
-                if (!currentProduct.hasOptions && !currentProduct.hasAttribute) {
+                if (!currentProduct.hasOptions && !(currentProduct.variants && currentProduct.variants.length > 1)) {
                     openQtyModal(currentProduct.title, '', function(qty) {
-                        addToCart(currentProduct, qty, {}, null);
+                        addToCart(currentProduct, qty, {}, currentVariant);
                         goToStep(6);
                     });
                 } else {
@@ -1931,6 +1940,25 @@
                 return title.toLowerCase().indexOf('house special kebab') !== -1;
             }
 
+            function getDefaultVariant(product) {
+                if (!product.variants || !product.variants.length) return null;
+                return product.variants.find(v => v.isDefault) || product.variants[0];
+            }
+
+            function applyVariantGroups() {
+                $('.option-group-pos').each(function() {
+                    const gid = $(this).data('group-id');
+                    const groupVariantId = String($(this).data('variant-id') || '');
+                    const show = groupVariantId === '' || (currentVariant && groupVariantId === String(currentVariant.id));
+                    $(this).toggle(show);
+                    if (!show) {
+                        delete currentOptions[gid];
+                        $(this).find('.opt-btn').removeClass('selected');
+                        $(this).find('.sauce-qty-display').text('0');
+                    }
+                });
+            }
+
             function renderOptions() {
                 if (!currentProduct) return;
                 $('#step5ProductLabel').text(currentProduct.title);
@@ -1944,22 +1972,18 @@
 
                 let html = '';
 
-                if (currentProduct.hasAttribute) {
+                if (currentProduct.variants && currentProduct.variants.length > 1) {
                     html += '<div class="pos-section-title">Choose Option</div>';
-                    html += '<div class="attr-choice-row">';
-                    html += `<div class="attr-choice-btn" data-attr="standalone">
-                        <div class="attr-label">On Its Own</div>
-                        <div class="attr-sub">£${currentProduct.price.toFixed(2)}</div>
+                    html += '<div class="variant-choice-row">';
+                    currentProduct.variants.forEach(function(v) {
+                        html += `<div class="variant-choice-btn${currentVariant && v.id === currentVariant.id ? ' selected' : ''}" data-variant-id="${v.id}">
+                        <div class="variant-label">${v.name}</div>
+                        <div class="variant-sub">£${v.price.toFixed(2)}</div>
                     </div>`;
-                    html += `<div class="attr-choice-btn" data-attr="with_options">
-                        <div class="attr-label">${currentProduct.attrName}</div>
-                        <div class="attr-sub">£${(currentProduct.price + currentProduct.attrPrice).toFixed(2)}</div>
-                    </div>`;
+                    });
                     html += '</div>';
-                    html += '<div id="optionGroupsContainer" style="display:none;">';
-                } else {
-                    html += '<div id="optionGroupsContainer">';
                 }
+                html += '<div id="optionGroupsContainer">';
 
                 if (currentProduct.options && currentProduct.options.length) {
                     currentProduct.options.forEach(function(grp, gi) {
@@ -1967,7 +1991,7 @@
 
                         if (grp.name.toLowerCase().includes('sauce options')) {
                             html +=
-                                `<div class="option-group-pos" data-group-id="${grp.id}" data-type="sauce" data-required="${grp.required ? 1 : 0}" data-max="${grp.max}">`;
+                                `<div class="option-group-pos" data-group-id="${grp.id}" data-type="sauce" data-required="${grp.required ? 1 : 0}" data-max="${grp.max}" data-variant-id="${grp.variantId || ''}"${grp.variantId && (!currentVariant || grp.variantId !== currentVariant.id) ? ' style="display:none;"' : ''}>`;
                             html += `<div class="option-group-title-pos">
                                 <span>${grp.name}${grp.required ? ' <span style="color:var(--pos-accent);">*</span>' : ''}</span>
                                 <span style="font-size:12px;color:var(--pos-muted);">Max 3 total</span>
@@ -1995,7 +2019,7 @@
                         }
 
                         html +=
-                            `<div class="option-group-pos" data-group-id="${grp.id}" data-type="${grp.type}" data-required="${grp.required ? 1 : 0}" data-max="${grp.max}">`;
+                            `<div class="option-group-pos" data-group-id="${grp.id}" data-type="${grp.type}" data-required="${grp.required ? 1 : 0}" data-max="${grp.max}" data-variant-id="${grp.variantId || ''}"${grp.variantId && (!currentVariant || grp.variantId !== currentVariant.id) ? ' style="display:none;"' : ''}>`;
                         html += `<div class="option-group-title-pos">
                             <span>${grp.name}${grp.required ? ' <span style="color:var(--pos-accent);">*</span>' : ''}</span>
                             <span style="font-size:12px;color:var(--pos-muted);">${grp.required ? '⚠️ Required' : 'Optional'}${grp.type !== 'single' && grp.max > 0 ? ' · Max ' + grp.max : ''}</span>
@@ -2078,16 +2102,13 @@
                 });
             }
 
-            $(document).on('click', '.attr-choice-btn', function() {
-                currentAttr = $(this).data('attr');
-                $('.attr-choice-btn').removeClass('selected');
+            $(document).on('click', '.variant-choice-btn', function() {
+                const variantId = parseInt($(this).data('variant-id'));
+                currentVariant = (currentProduct.variants || []).find(v => v.id === variantId) || null;
+                $('.variant-choice-btn').removeClass('selected');
                 $(this).addClass('selected');
-                if (currentAttr === 'with_options') {
-                    $('#optionGroupsContainer').slideDown(200);
-                } else {
-                    $('#optionGroupsContainer').slideUp(200);
-                    currentOptions = {};
-                }
+                currentOptions = {};
+                applyVariantGroups();
                 validateOptionsAndEnable();
             });
 
@@ -2180,33 +2201,29 @@
 
             function validateOptionsAndEnable() {
                 let valid = true;
-                if (currentProduct && currentProduct.hasAttribute && !currentAttr) valid = false;
-                if (currentAttr === 'with_options' || (!currentProduct?.hasAttribute)) {
-                    $('.option-group-pos[data-required="1"]').each(function() {
-                        const gid = $(this).data('group-id');
-                        if (!currentOptions[gid] || !currentOptions[gid].length) valid = false;
-                    });
-                }
+                if (currentProduct && currentProduct.variants && currentProduct.variants.length > 1 && !currentVariant) valid = false;
+                $('.option-group-pos[data-required="1"]:visible').each(function() {
+                    const gid = $(this).data('group-id');
+                    if (!currentOptions[gid] || !currentOptions[gid].length) valid = false;
+                });
                 $('#btnAddToOrder').prop('disabled', !valid);
             }
 
             $(document).on('click', '#btnAddToOrder', function() {
-                if (currentProduct.hasAttribute && !currentAttr) {
+                if (currentProduct.variants && currentProduct.variants.length > 1 && !currentVariant) {
                     showToast('Please choose an option', 'error');
                     return;
                 }
                 let valid = true,
                     firstError = null;
-                if (currentAttr === 'with_options' || !currentProduct.hasAttribute) {
-                    $('.option-group-pos[data-required="1"]').each(function() {
-                        const gid = $(this).data('group-id');
-                        if (!currentOptions[gid] || !currentOptions[gid].length) {
-                            valid = false;
-                            $(this).find('.option-btns-grid .opt-btn').addClass('option-error');
-                            if (!firstError) firstError = $(this);
-                        }
-                    });
-                }
+                $('.option-group-pos[data-required="1"]:visible').each(function() {
+                    const gid = $(this).data('group-id');
+                    if (!currentOptions[gid] || !currentOptions[gid].length) {
+                        valid = false;
+                        $(this).find('.option-btns-grid .opt-btn').addClass('option-error');
+                        if (!firstError) firstError = $(this);
+                    }
+                });
                 if (!valid) {
                     if (firstError) firstError[0].scrollIntoView({
                         behavior: 'smooth',
@@ -2225,10 +2242,10 @@
                 optsSummary = optsSummary.replace(/, $/, '');
 
                 openQtyModal(currentProduct.title, optsSummary, function(qty) {
-                    addToCart(currentProduct, qty, currentOptions, currentAttr);
+                    addToCart(currentProduct, qty, currentOptions, currentVariant);
                     currentProduct = null;
                     currentOptions = {};
-                    currentAttr = null;
+                    currentVariant = null;
                     goToStep(6);
                 });
             });
@@ -2262,28 +2279,28 @@
                 });
             }
 
-            function addToCart(product, qty, options, attr) {
-                let optionPrice = 0,
-                    attributePrice = 0;
-                if (attr === 'with_options' && product.hasAttribute) attributePrice = product.attrPrice;
+            function addToCart(product, qty, options, variant) {
+                let optionPrice = 0;
+                const basePrice = variant ? variant.price : product.price;
                 Object.values(options).forEach(arr => arr.forEach(o => {
                     optionPrice += o.price;
                 }));
-                const unitPrice = product.price + optionPrice + attributePrice;
-                const optHash = JSON.stringify(options) + (attr || '');
+                const unitPrice = basePrice + optionPrice;
+                const optHash = JSON.stringify(options) + (variant ? variant.id : '');
                 const existing = cart.find(i => i.productId === product.id && i.optHash === optHash);
                 if (existing) {
                     existing.qty += qty;
                 } else {
                     cart.push({
                         productId: product.id,
-                        skuRef: product.skuRef,
+                        skuRef: variant ? variant.skuRef : product.skuRef,
+                        variantId: variant ? variant.id : null,
+                        variantName: variant ? variant.name : '',
+                        variantPrice: basePrice,
                         title: product.title,
                         price: unitPrice,
                         qty,
                         options,
-                        attribute: attr === 'with_options',
-                        attributePrice,
                         type: Object.keys(options).length ? 'custom' : 'direct',
                         optHash,
                         catColor: getCatColor(product.id),
@@ -2324,7 +2341,7 @@
                     html += `<div class="cart-item">
                     <div class="cart-item-color" style="background:${item.catColor};"></div>
                     <div class="cart-item-info">
-                        <div class="cart-item-name">${item.title}</div>
+                        <div class="cart-item-name">${item.title}${item.variantName ? ' (' + item.variantName + ')' : ''}</div>
                         ${optsHtml ? '<div class="cart-item-opts">' + optsHtml + '</div>' : ''}
                         <div class="cart-item-price">£${(item.price * item.qty).toFixed(2)}</div>
                     </div>
@@ -2487,8 +2504,9 @@
                         quantity: i.qty,
                         type: i.type,
                         options: i.options || null,
-                        attribute: i.attribute || false,
-                        attributePrice: i.attributePrice || 0,
+                        variantId: i.variantId || null,
+                        skuRef: i.skuRef || '',
+                        mealDeal: i.attribute || false,
                     })),
                     paymentMethod: 'cash',
                     notes: $('#posNotes').val().trim(),
@@ -2576,7 +2594,7 @@
                 selectedCatId = null;
                 currentProduct = null;
                 currentOptions = {};
-                currentAttr = null;
+                currentVariant = null;
                 deliveryCharge = 0;
                 selectedTime = null;
                 customer = {

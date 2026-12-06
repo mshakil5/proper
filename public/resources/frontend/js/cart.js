@@ -98,9 +98,9 @@ $(function () {
         return String(text).replace(/[&<>"']/g, m => map[m]);
     }
 
-    function createProductHash(productId, title, options) {
+    function createProductHash(productId, title, options, variantId) {
         let optionString = '';
-        
+
         if (Object.keys(options).length > 0) {
             optionString = Object.keys(options)
                 .sort()
@@ -110,8 +110,8 @@ $(function () {
                 })
                 .join('||');
         }
-        
-        return productId + '::' + title + (optionString ? '::' + optionString : '');
+
+        return productId + '::' + (variantId || '') + '::' + title + (optionString ? '::' + optionString : '');
     }
 
     function generateTimeSlots(startHour, startMinute) {
@@ -227,36 +227,66 @@ $(function () {
         }
     }
 
+    function getSelectedVariant() {
+        let $checked = $('input[name="variant_select"]:checked');
+        if ($checked.length) {
+            return {
+                id: $checked.val(),
+                price: Number($checked.data('price')) || 0,
+                sku: String($checked.data('sku') || ''),
+                name: String($checked.data('name') || '')
+            };
+        }
+        let variantId = $('#productVariantId').val();
+        if (variantId) {
+            return {
+                id: variantId,
+                price: Number($('#totalPrice').data('base-price')) || 0,
+                sku: String($('#productSkuRef').val() || ''),
+                name: ''
+            };
+        }
+        return null;
+    }
+
+    function applyVariantToOptions(clearSelections) {
+        let variant = getSelectedVariant();
+        let variantId = variant ? String(variant.id) : '';
+        $('.product-section[data-option-id]').each(function () {
+            let sectionVariantId = String($(this).data('variant-id') || '');
+            let show = sectionVariantId === '' || sectionVariantId === variantId;
+            $(this).toggle(show);
+            if (!show && clearSelections) {
+                $(this).find('.option-input').prop('checked', false);
+                $(this).find('.sauce-qty-input').text('0');
+            }
+        });
+    }
+
+    function visibleOptionSections() {
+        applyVariantToOptions(false);
+        return $('.product-section[data-option-id]').filter(function () {
+            return $(this).css('display') !== 'none';
+        });
+    }
+
     function updateTotalPrice() {
-        let basePrice = Number($('#totalPrice').data('base-price')) || 0;
+        applyVariantToOptions(false);
+        let variant = getSelectedVariant();
+        let basePrice = variant ? variant.price : (Number($('#totalPrice').data('base-price')) || 0);
         let extraPrice = 0;
-        let attributePrice = 0;
 
-        let attributeSelect = $('input[name="attribute_select"]:checked').val();
-        let hasAttribute = $('[name="attribute_select"]').length > 0;
-
-        if (hasAttribute && attributeSelect === 'with_options') {
-            attributePrice = Number($('[data-attribute-price]').data('attribute-price')) || 0;
-        }
-
-        if (hasAttribute && attributeSelect === 'with_options') {
-            $('#optionsContainer').find('.option-input:checked').each(function () {
+        visibleOptionSections().each(function () {
+            $(this).find('.option-input:checked').each(function () {
                 extraPrice += Number($(this).data('price')) || 0;
             });
-            $('#optionsContainer').find('.sauce-qty-input').each(function () {
+            $(this).find('.sauce-qty-input').each(function () {
                 extraPrice += (Number($(this).text()) || 0) * (Number($(this).data('price')) || 0);
             });
-        } else if (!hasAttribute) {
-            $('.option-input:checked').each(function () {
-                extraPrice += Number($(this).data('price')) || 0;
-            });
-            $('.sauce-qty-input').each(function () {
-                extraPrice += (Number($(this).text()) || 0) * (Number($(this).data('price')) || 0);
-            });
-        }
+        });
 
         let qty = Number($('#quantity').val()) || 1;
-        let total = (basePrice + extraPrice + attributePrice) * qty;
+        let total = (basePrice + extraPrice) * qty;
         if (Number.isFinite(total)) {
             $('#totalPrice').text('£' + total.toFixed(2));
         }
@@ -343,7 +373,9 @@ $(function () {
                         optionsPrice += Number(opt.price) || 0;
                     });
                 });
-                basePrice = Number(item.price) - optionsPrice - (item.attributePrice || 0);
+                basePrice = item.variantId && Number(item.variantPrice)
+                    ? Number(item.variantPrice)
+                    : Number(item.price) - optionsPrice;
             }
 
             html += `
@@ -355,6 +387,7 @@ $(function () {
                     <div>
                         <p class="cart-product-name">
                             ${escapeHtml(item.title)}
+                            ${item.variantName ? `<span>(${escapeHtml(item.variantName)})</span>` : ''}
                             ${item.type === 'custom' && basePrice > 0 ? `<span>(£${basePrice.toFixed(2)})</span>` : ''}
                         </p>
                         ${optionsHTML}
@@ -701,79 +734,31 @@ $(function () {
     $(document).on('submit', '#productForm', function (e) {
         e.preventDefault();
 
-        let attributeSelect = $('input[name="attribute_select"]:checked').val();
-        let hasAttribute = $('[name="attribute_select"]').length > 0;
-
-        if (hasAttribute && !attributeSelect) {
-            showError('Please select how you want this product (On its own / With options)');
-            return;
-        }
-
         let productId = Number($('#productId').val()) || null;
         let skuRef = $('#productSkuRef').val() || '';
         if (!productId) {
             return;
         }
 
-        if (hasAttribute && attributeSelect === 'standalone') {
-            let cart = sanitizeCart();
-            let basePrice = Number($('#totalPrice').data('base-price')) || 0;
-            let qty = Number($('#quantity').val()) || 1;
-
-            let existingItem = cart.find(item => 
-                item.productId === productId && 
-                item.type === 'direct_with_attribute'
-            );
-
-            if (existingItem) {
-                existingItem.quantity += qty;
-            } else {
-                cart.push({
-                    productId: productId,
-                    skuRef: skuRef,
-                    id: productId + '-standalone',
-                    title: $('#productTitle').text().trim(),
-                    image: $('#productImage').attr('src'),
-                    price: basePrice,  // ← Only basePrice, no attributePrice
-                    quantity: qty,
-                    type: "direct_with_attribute",
-                    attribute: true
-                });
-            }
-
-            localStorage.setItem('cart', JSON.stringify(cart));
-            updateCartUI();
-            bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
-            showSuccess('Added to cart!');
+        if ($('input[name="variant_select"]').length > 0 && !$('input[name="variant_select"]:checked').length) {
+            showError('Please select an option');
             return;
         }
+        applyVariantToOptions(false);
 
         let valid = true;
         let missingOptions = [];
 
-        if (hasAttribute && attributeSelect === 'with_options') {
-            $('#optionsContainer').find('.product-section:not([data-attribute="1"])').each(function () {
-                let isRequired = Number($(this).data('required'));
-                let hasSelection = $(this).find('input:checked').length > 0;
-                let hasSauce = $(this).find('.sauce-qty-input').toArray().some(el => Number($(el).text()) > 0);
+        visibleOptionSections().each(function () {
+            let isRequired = Number($(this).data('required'));
+            let hasSelection = $(this).find('.option-input:checked').length > 0;
+            let hasSauce = $(this).find('.sauce-qty-input').toArray().some(el => Number($(el).text()) > 0);
 
-                if (isRequired && !hasSelection && !hasSauce) {
-                    missingOptions.push($(this).find('.product-section-title').text().trim());
-                    valid = false;
-                }
-            });
-        } else if (!hasAttribute) {
-            $('.product-section').each(function () {
-                let isRequired = Number($(this).data('required'));
-                let hasSelection = $(this).find('input:checked').length > 0;
-                let hasSauce = $(this).find('.sauce-qty-input').toArray().some(el => Number($(el).text()) > 0);
-
-                if (isRequired && !hasSelection && !hasSauce) {
-                    missingOptions.push($(this).find('.product-section-title').text().trim());
-                    valid = false;
-                }
-            });
-        }
+            if (isRequired && !hasSelection && !hasSauce) {
+                missingOptions.push($(this).find('.product-section-title').text().trim());
+                valid = false;
+            }
+        });
 
         if (!valid) {
             $('.product-section').removeClass('option-error');
@@ -794,78 +779,47 @@ $(function () {
         let cart = sanitizeCart();
         let options = {};
         let extraPrice = 0;
-        let attributePrice = 0;
+        let variant = getSelectedVariant();
 
-        if (hasAttribute && attributeSelect === 'with_options') {
-            attributePrice = Number($('[data-attribute-price]').data('attribute-price')) || 0;
-
-            $('#optionsContainer').find('.option-input:checked').each(function () {
+        visibleOptionSections().each(function () {
+            let $section = $(this);
+            $section.find('.option-input:checked').each(function () {
                 let label = $(this).data('title');
                 let price = Number($(this).data('price')) || 0;
                 let pid   = Number($(this).data('product-id')) || null;
                 let href  = $(this).data('hubrise-option-ref') || '';
                 extraPrice += price;
-                let name = $(this).closest('.product-section').data('option-name') || $(this).attr('name');
+                let name = $section.data('option-name') || $(this).attr('name');
                 if (!options[name]) options[name] = [];
                 options[name].push({ title: label, price: price, productId: pid, hubriseOptionRef: href });
             });
 
-            $('#optionsContainer').find('.sauce-qty-input').each(function () {
-                let qty = Number($(this).text()) || 0;
-                if (qty > 0) {
+            $section.find('.sauce-qty-input').each(function () {
+                let sauceQty = Number($(this).text()) || 0;
+                if (sauceQty > 0) {
                     let price = Number($(this).data('price')) || 0;
                     let title = $(this).data('title');
                     let itemId = Number($(this).data('item-id')) || null;
-                    let name = $(this).closest('.product-section').data('option-name') || 'option_' + $(this).closest('.product-section').data('option-id');
-                    extraPrice += price * qty;
+                    let href  = $(this).data('hubrise-option-ref') || '';
+                    let name = $section.data('option-name') || 'option_' + $section.data('option-id');
+                    extraPrice += price * sauceQty;
                     if (!options[name]) options[name] = [];
-                    for (let i = 0; i < qty; i++) {
-                        options[name].push({ title: title, price: price, productId: itemId, hubriseOptionRef: '' });
+                    for (let i = 0; i < sauceQty; i++) {
+                        options[name].push({ title: title, price: price, productId: itemId, hubriseOptionRef: href });
                     }
                 }
             });
-
-        } else if (!hasAttribute) {
-            $('.option-input:checked').each(function () {
-                let label = $(this).data('title');
-                let price = Number($(this).data('price')) || 0;
-                let pid   = Number($(this).data('product-id')) || null;
-                let href  = $(this).data('hubrise-option-ref') || '';
-                extraPrice += price;
-                let name = $(this).closest('.product-section').data('option-name') || $(this).attr('name');
-                if (!options[name]) options[name] = [];
-                options[name].push({ title: label, price: price, productId: pid, hubriseOptionRef: href });
-            });
-
-            $('.sauce-qty-input').each(function () {
-                let qty = Number($(this).text()) || 0;
-                if (qty > 0) {
-                    let price = Number($(this).data('price')) || 0;
-                    let title = $(this).data('title');
-                    let itemId = Number($(this).data('item-id')) || null;
-                    let name = $(this).closest('.product-section').data('option-name') || 'option_' + $(this).closest('.product-section').data('option-id');
-                    extraPrice += price * qty;
-                    if (!options[name]) options[name] = [];
-                    for (let i = 0; i < qty; i++) {
-                        options[name].push({ title: title, price: price, productId: itemId, hubriseOptionRef: '' });
-                    }
-                }
-            });
-        }
+        });
 
         let qty = Number($('#quantity').val()) || 1;
-        let basePrice = Number($('#totalPrice').data('base-price')) || 0;
+        let basePrice = variant ? variant.price : (Number($('#totalPrice').data('base-price')) || 0);
         let productTitle = String($('#productTitle').text() || '').trim();
         let productImage = String($('#productImage').attr('src') || '').trim();
-        let finalPrice = basePrice + extraPrice + attributePrice;
+        let finalPrice = basePrice + extraPrice;
 
-        let productHash = createProductHash(productId, productTitle, options);
+        let productHash = createProductHash(productId, productTitle, options, variant ? variant.id : '');
 
-        let existingItem = cart.find(item => 
-            item.type === 'custom' && 
-            item.productHash === productHash &&
-            item.attributePrice === attributePrice
-        );
+        let existingItem = cart.find(item => item.productHash === productHash);
 
         if (existingItem) {
             existingItem.quantity += qty;
@@ -873,7 +827,10 @@ $(function () {
         } else {
             cart.push({
                 productId: productId,
-                skuRef: skuRef,
+                skuRef: variant ? (variant.sku || skuRef) : skuRef,
+                variantId: variant ? (Number(variant.id) || variant.id) : null,
+                variantName: variant ? variant.name : '',
+                variantPrice: basePrice,
                 id: productId + '-' + Date.now(),
                 productHash: productHash,
                 title: productTitle,
@@ -881,9 +838,7 @@ $(function () {
                 price: finalPrice,
                 quantity: qty,
                 options: options,
-                type: "custom",
-                attribute: hasAttribute && attributeSelect === 'with_options' ? true : false,
-                attributePrice: attributePrice
+                type: Object.keys(options).length ? "custom" : "direct"
             });
             showSuccess('Added to cart!');
         }
@@ -1307,20 +1262,8 @@ $(function () {
         updateCartUI();
     }
 
-    $(document).on('change', 'input[name="attribute_select"]', function() {
-        $('.attribute-input').not(this).prop('checked', false);
-
-        if ($(this).is(':checked')) {
-            if ($(this).val() === 'with_options') {
-                $('#optionsContainer').slideDown();
-            } else {
-                $('#optionsContainer').slideUp();
-                $('#optionsContainer').find('.option-input').prop('checked', false);
-            }
-        } else {
-            $('#optionsContainer').slideUp();
-            $('#optionsContainer').find('.option-input').prop('checked', false);
-        }
+    $(document).on('change', 'input[name="variant_select"]', function() {
+        applyVariantToOptions(true);
         updateTotalPrice();
     });
 
@@ -1374,8 +1317,9 @@ $(function () {
                     quantity: qty,
                     options: optionsObj,
                     type: isCustom ? 'custom' : 'direct',
-                    attribute: item.product?.has_attribute || false,
-                    attributePrice: item.product?.attribute_price || 0
+                    variantId: item.variant_id || null,
+                    variantName: item.sku_name || '',
+                    variantPrice: item.variant_price ?? null
                 });
             }
         });

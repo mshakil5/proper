@@ -968,8 +968,9 @@
                     quantity: item.quantity,
                     type: item.type,
                     options: item.options || null,
-                    attribute: item.attribute || false,
-                    attributePrice: item.attributePrice || 0
+                    variantId: item.variantId || null,
+                    skuRef: item.skuRef || '',
+                    mealDeal: item.attribute || false
                 }));
 
                 let orderData = {

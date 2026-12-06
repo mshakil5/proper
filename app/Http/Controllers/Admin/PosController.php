@@ -12,6 +12,7 @@ use App\Models\OrderItem;
 use App\Models\OrderItemOption;
 use App\Models\Product;
 use App\Models\ProductOptionItem;
+use App\Models\ProductVariant;
 use App\Models\User;
 use App\Models\UserPoint;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class PosController extends Controller
             'products' => function ($q) {
                 $q->where('status', 1)
                     ->where('stock_status', 'in_stock')
-                    ->with(['options.items.product'])
+                    ->with(['activeVariants', 'activeOptions.activeItems.product'])
                     ->orderBy('sl', 'asc')
                     ->orderBy('price', 'asc');
             }
@@ -190,24 +191,20 @@ class PosController extends Controller
                 return response()->json(['success' => false, 'message' => 'Product not found'], 400);
             }
 
-            $itemPrice      = $product->price;
+            $variant        = $this->resolveOrderVariant($product, $item);
+            $itemPrice      = $variant ? (float) $variant->price : (float) $product->price;
             $optionPrice    = 0;
-            $attributePrice = 0;
 
-            if (($item['attribute'] ?? false) && $product->has_attribute) {
-                $attributePrice = (float) $product->attribute_price;
-            }
-
-            if (($item['type'] ?? '') === 'custom' && !empty($item['options'])) {
+            if (!empty($item['options'])) {
                 foreach ($item['options'] as $optionValues) {
                     foreach ($optionValues as $opt) {
-                        $optionItem = ProductOptionItem::where('hubrise_option_ref', $opt['hubriseOptionRef'] ?? '')->first();
-                        if ($optionItem) $optionPrice += $optionItem->override_price;
+                        $optionItem = $this->findOrderOptionItem($product, $variant, $opt);
+                        if ($optionItem) $optionPrice += (float) $optionItem->override_price;
                     }
                 }
             }
 
-            $unitPrice      = $itemPrice + $optionPrice + $attributePrice;
+            $unitPrice      = $itemPrice + $optionPrice;
             $totalItemPrice = $unitPrice * (int) $item['quantity'];
             $subtotal      += $totalItemPrice;
 
@@ -217,7 +214,10 @@ class PosController extends Controller
                 'quantity'       => $item['quantity'],
                 'basePrice'      => $itemPrice,
                 'optionPrice'    => $optionPrice,
-                'attributePrice' => $attributePrice,
+                'variantId'      => $variant?->id,
+                'variantSku'     => $variant?->sku_ref ?: $product->sku_ref,
+                'variantName'    => $variant?->attribute_name,
+                'variantPrice'   => $itemPrice,
                 'unitPrice'      => $unitPrice,
                 'totalPrice'     => $totalItemPrice,
                 'options'        => $item['options'] ?? [],
@@ -277,6 +277,67 @@ class PosController extends Controller
         }
     }
 
+    private function resolveOrderVariant(Product $product, array $item): ?ProductVariant
+    {
+        $variants = $product->activeVariants()->orderBy('sort_order')->get();
+
+        if ($variants->isEmpty()) {
+            return null;
+        }
+
+        if (!empty($item['variantId'])) {
+            $variant = $variants->firstWhere('id', (int) $item['variantId']);
+            if ($variant) {
+                return $variant;
+            }
+        }
+
+        if (!empty($item['mealDeal']) || !empty($item['attribute'])) {
+            $variant = $variants->firstWhere('attribute_type', 'meal_deal');
+            if ($variant) {
+                return $variant;
+            }
+        }
+
+        if (!empty($item['skuRef'])) {
+            $variant = $variants->firstWhere('sku_ref', trim((string) $item['skuRef']));
+            if ($variant) {
+                return $variant;
+            }
+        }
+
+        return $variants->firstWhere('is_default', true) ?: $variants->first();
+    }
+
+    private function findOrderOptionItem(Product $product, ?ProductVariant $variant, array $opt): ?ProductOptionItem
+    {
+        $ref = $opt['hubriseOptionRef'] ?? null;
+
+        if ($ref === null || $ref === '') {
+            return null;
+        }
+
+        $scoped = ProductOptionItem::where('hubrise_option_ref', $ref)
+            ->whereHas('productOption', function ($q) use ($product, $variant) {
+                $q->where('product_id', $product->id)
+                    ->where(function ($qq) use ($variant) {
+                        $qq->whereNull('variant_id');
+                        if ($variant) {
+                            $qq->orWhere('variant_id', $variant->id);
+                        }
+                    });
+            });
+
+        if (!empty($opt['productId'])) {
+            $byProduct = (clone $scoped)->where('product_id', $opt['productId'])->first();
+            if ($byProduct) {
+                return $byProduct;
+            }
+        }
+
+        return $scoped->first();
+    }
+
     private function createPosOrder($calculationData)
     {
         return DB::transaction(function () use ($calculationData) {
@@ -324,7 +385,7 @@ class PosController extends Controller
                     'order_id'     => $order->id,
                     'product_id'   => $item['productId'],
                     'product_name' => $item['product']->title,
-                    'sku_ref'      => $item['product']->sku_ref,
+                    'sku_ref'      => $item['variantSku'] ?? $item['product']->sku_ref,
                     'quantity'     => $item['quantity'],
                     'price'        => $item['unitPrice'],
                     'total'        => $item['totalPrice'],

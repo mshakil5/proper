@@ -153,10 +153,7 @@ class ProductController extends Controller
             'sku_ref' => 'required|string',
             'short_description' => 'nullable|string',
             'long_description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
-            'has_attribute' => 'nullable|boolean',
-            'attribute_name' => 'nullable|string|max:255',
-            'attribute_price' => 'nullable|numeric|min:0'
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120'
         ]);
 
         $exists = Product::where('title', $request->title)
@@ -187,12 +184,6 @@ class ProductController extends Controller
         $product->short_description = $request->short_description;
         $product->long_description = $request->long_description;
         $product->status = $request->product_type == 'sub' ? 0 : 1;
-        
-        $product->has_attribute = $request->has_attribute ? 1 : 0;
-        if ($request->has_attribute) {
-            $product->attribute_name = $request->attribute_name;
-            $product->attribute_price = $request->attribute_price ?? 0;
-        }
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
@@ -235,10 +226,7 @@ class ProductController extends Controller
             'sku_ref' => 'required|string',
             'short_description' => 'nullable|string',
             'long_description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
-            'has_attribute' => 'nullable|boolean',
-            'attribute_name' => 'nullable|string|max:255',
-            'attribute_price' => 'nullable|numeric|min:0'
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120'
         ]);
 
         $product = Product::findOrFail($request->codeid);
@@ -271,15 +259,6 @@ class ProductController extends Controller
         $product->short_description = $request->short_description;
         $product->long_description = $request->long_description;
         $product->status = $request->product_type == 'sub' ? 0 : 1;
-        
-        $product->has_attribute = $request->has_attribute ? 1 : 0;
-        if ($request->has_attribute) {
-            $product->attribute_name = $request->attribute_name;
-            $product->attribute_price = $request->attribute_price ?? 0;
-        } else {
-            $product->attribute_name = null;
-            $product->attribute_price = 0;
-        }
 
         if ($request->hasFile('image')) {
             if($product->image && $product->image != '/placeholder.webp' && file_exists(public_path($product->image))){
@@ -414,11 +393,10 @@ class ProductController extends Controller
 
             if ($existing->isNotEmpty()) {
                 // No variant table submitted: keep the stored variants and
-                // re-derive the legacy columns from them.
+                // re-derive the default SKU/price columns from them.
                 $default = $existing->firstWhere('is_default', true) ?: $existing->first();
-                $meal = $existing->firstWhere('attribute_type', 'meal_deal');
 
-                $this->syncLegacyColumns($product, $default, $meal);
+                $this->syncDefaultColumns($product, $default);
 
                 return;
             }
@@ -439,7 +417,7 @@ class ProductController extends Controller
                 'sort_order' => 0,
             ]);
 
-            $this->syncLegacyColumns($product, $variant, null);
+            $this->syncDefaultColumns($product, $variant);
 
             return;
         }
@@ -532,36 +510,19 @@ class ProductController extends Controller
             ->delete();
 
         $default = $clean[$defaultIndex];
-        $meal = null;
 
-        foreach ($clean as $row) {
-            if ($row['attribute_type'] === 'meal_deal') {
-                $meal = $row;
-                break;
-            }
-        }
-
-        $this->syncLegacyColumns($product, $default, $meal);
+        $this->syncDefaultColumns($product, $default);
     }
 
     /**
-     * Mirror the chosen variants into the legacy product columns used by the
-     * storefront, cart and POS today.
+     * Mirror the default variant into the product's sku_ref/price columns
+     * (used for menu cards/feeds). All other variant data lives in
+     * product_variants and is read from there.
      */
-    private function syncLegacyColumns(Product $product, mixed $default, mixed $meal): void
+    private function syncDefaultColumns(Product $product, mixed $default): void
     {
-        $defaultSku = is_array($default) ? $default['sku_ref'] : $default->sku_ref;
-        $defaultPrice = (float) (is_array($default) ? $default['price'] : $default->price);
-        $mealSku = $meal ? (is_array($meal) ? $meal['sku_ref'] : $meal->sku_ref) : null;
-        $mealName = $meal ? (is_array($meal) ? $meal['attribute_name'] : $meal->attribute_name) : null;
-        $mealPrice = $meal ? (float) (is_array($meal) ? $meal['price'] : $meal->price) : 0.0;
-
-        $product->sku_ref = $defaultSku;
-        $product->price = $defaultPrice;
-        $product->has_attribute = $mealSku ? 1 : 0;
-        $product->attribute_name = $mealSku ? ($mealName !== '' && $mealName !== null ? $mealName : 'Meal Deal') : null;
-        $product->attribute_price = $mealSku ? max(0, round($mealPrice - $defaultPrice, 2)) : 0;
-        $product->attribute_sku_ref = $mealSku;
+        $product->sku_ref = is_array($default) ? $default['sku_ref'] : $default->sku_ref;
+        $product->price = (float) (is_array($default) ? $default['price'] : $default->price);
         $product->save();
     }
 }

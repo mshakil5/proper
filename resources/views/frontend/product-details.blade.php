@@ -63,31 +63,24 @@
                         </p>
                     </div>
 
-                    @if ($product->has_attribute)
+                    @if ($product->activeVariants->count() > 1)
                         <div class="product-section mb-4">
                             <div class="product-section-title mb-3">
                                 <i class="fas fa-ruler"></i>
-                                Size:
+                                Please select:
                             </div>
                             <div class="option-group">
-                                <div class="option-item">
-                                    <input type="radio" name="attribute_select" value="standalone" class="option-input"
-                                        id="attr_standalone" disabled>
-                                    <label for="attr_standalone" class="option-label">
-                                        On its own
-                                    </label>
-                                </div>
-                                <div class="option-item">
-                                    <input type="radio" name="attribute_select" value="with_options" class="option-input"
-                                        id="attr_with_options" disabled>
-                                    <label for="attr_with_options" class="option-label">
-                                        {{ $product->attribute_name }}
-                                        @if ($product->attribute_price > 0)
-                                            <span
-                                                class="option-price">+£{{ number_format($product->attribute_price, 2) }}</span>
-                                        @endif
-                                    </label>
-                                </div>
+                                @foreach ($product->activeVariants as $variant)
+                                    <div class="option-item">
+                                        <input type="radio" name="variant_select" value="{{ $variant->id }}" class="option-input"
+                                            id="variant_{{ $variant->id }}" disabled
+                                            {{ $variant->is_default ? 'checked' : '' }}>
+                                        <label for="variant_{{ $variant->id }}" class="option-label">
+                                            {{ $variant->attribute_name ?: 'Standard' }}
+                                            <span class="option-price">£{{ number_format((float) $variant->price, 2) }}</span>
+                                        </label>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
                     @endif

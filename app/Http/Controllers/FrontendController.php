@@ -126,7 +126,7 @@ class FrontendController extends Controller
 
     public function productDetails($slug)
     {
-        $product = Product::with('category', 'tag', 'activeOptions.activeItems.product')
+        $product = Product::with('category', 'tag', 'activeVariants', 'activeOptions.activeItems.product')
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -324,7 +324,7 @@ class FrontendController extends Controller
 
     public function product(Request $request)
     {
-        $product = Product::with('category', 'tag', 'activeOptions.activeItems.product')->find($request->id);
+        $product = Product::with('category', 'tag', 'activeVariants', 'activeOptions.activeItems.product')->find($request->id);
 
         if (!$product) {
             return response()->json(['error' => 'Product not found'], 404);
@@ -819,6 +819,9 @@ class FrontendController extends Controller
             'cart.*.productId' => 'required|integer|exists:products,id',
             'cart.*.quantity' => 'required|integer|min:1|max:999',
             'cart.*.type' => 'nullable|string',
+            'cart.*.variantId' => 'nullable|integer',
+            'cart.*.skuRef' => 'nullable|string|max:64',
+            'cart.*.mealDeal' => 'nullable|boolean',
             'cart.*.options' => 'nullable|array',
             'paymentMethod' => 'required|in:cash,stripe,paypal',
             'pointsToUse' => 'nullable|integer|min:0',
@@ -879,34 +882,23 @@ class FrontendController extends Controller
                 ], 400);
             }
 
-            $itemPrice = $product->price;
+            $variant = $this->resolveOrderVariant($product, $item);
+            $itemPrice = $variant ? (float) $variant->price : (float) $product->price;
             $optionPrice = 0;
-            $attributePrice = 0;
 
-            if (($item['attribute'] ?? false) && $product->has_attribute && ($item['type'] === 'custom')) {
-                $attributePrice = (float)$product->attribute_price;
-            }
-
-            if ($item['type'] === 'custom' && !empty($item['options'])) {
+            if (!empty($item['options'])) {
                 foreach ($item['options'] as $optionName => $optionValues) {
                     foreach ($optionValues as $opt) {
-                        $optionQuery = ProductOptionItem::where('hubrise_option_ref', $opt['hubriseOptionRef'] ?? null);
-
-                        if (!empty($opt['productId'])) {
-                            $optionQuery->where('product_id', $opt['productId']);
-                        }
-
-                        $optionItem = $optionQuery->first()
-                            ?: ProductOptionItem::where('hubrise_option_ref', $opt['hubriseOptionRef'] ?? null)->first();
+                        $optionItem = $this->findOrderOptionItem($product, $variant, $opt);
 
                         if ($optionItem) {
-                            $optionPrice += $optionItem->override_price;
+                            $optionPrice += (float) $optionItem->override_price;
                         }
                     }
                 }
             }
 
-            $unitPrice = $itemPrice + $optionPrice + $attributePrice;
+            $unitPrice = $itemPrice + $optionPrice;
             $totalItemPrice = $unitPrice * (int)$item['quantity'];
             $subtotal += $totalItemPrice;
 
@@ -916,10 +908,13 @@ class FrontendController extends Controller
                 'quantity' => $item['quantity'],
                 'basePrice' => $itemPrice,
                 'optionPrice' => $optionPrice,
-                'unitPrice' => $itemPrice + $optionPrice + $attributePrice,
+                'unitPrice' => $unitPrice,
                 'totalPrice' => $totalItemPrice,
                 'options' => $item['options'] ?? [],
-                'attribute' => ($item['type'] ?? null) === 'custom' && !empty($item['attribute']),
+                'variantId' => $variant?->id,
+                'variantSku' => $variant?->sku_ref ?: $product->sku_ref,
+                'variantName' => $variant?->attribute_name,
+                'variantPrice' => $itemPrice,
             ];
         }
 
@@ -1426,7 +1421,7 @@ class FrontendController extends Controller
                     'order_id' => $order->id,
                     'product_id' => $item['productId'],
                     'product_name' => $item['product']->title,
-                    'sku_ref' => $this->orderSkuRef($item['product'], !empty($item['attribute'])),
+                    'sku_ref' => $item['variantSku'] ?? $item['product']->sku_ref,
                     'quantity' => $item['quantity'],
                     'price' => $item['unitPrice'],
                     'total' => $item['totalPrice']
@@ -1451,19 +1446,78 @@ class FrontendController extends Controller
         });
     }
 
-    private function orderSkuRef(Product $product, bool $withAttribute): ?string
+    /**
+     * Resolve the ordered variant for a cart item: explicit variantId first,
+     * then the recorded SKU ref (order-again / direct adds), then the legacy
+     * saved-cart meal-deal flag, then the default variant.
+     */
+    private function resolveOrderVariant(Product $product, array $item): ?ProductVariant
     {
-        if ($withAttribute && $product->has_attribute && $product->attribute_sku_ref) {
-            $variant = ProductVariant::where('product_id', $product->id)
-                ->where('sku_ref', $product->attribute_sku_ref)
-                ->first();
+        $variants = $product->activeVariants()->orderBy('sort_order')->get();
 
+        if ($variants->isEmpty()) {
+            return null;
+        }
+
+        if (!empty($item['variantId'])) {
+            $variant = $variants->firstWhere('id', (int) $item['variantId']);
             if ($variant) {
-                return $variant->sku_ref;
+                return $variant;
             }
         }
 
-        return $product->sku_ref;
+        // Legacy saved carts carry the default SKU in skuRef plus the
+        // meal-deal flag, so the flag must win over skuRef. New carts
+        // always send variantId (handled above) or the recorded SKU
+        // with no flag (order-again), which falls through to skuRef.
+        if (!empty($item['mealDeal']) || !empty($item['attribute'])) {
+            $variant = $variants->firstWhere('attribute_type', 'meal_deal');
+            if ($variant) {
+                return $variant;
+            }
+        }
+
+        if (!empty($item['skuRef'])) {
+            $variant = $variants->firstWhere('sku_ref', trim((string) $item['skuRef']));
+            if ($variant) {
+                return $variant;
+            }
+        }
+
+        return $variants->firstWhere('is_default', true) ?: $variants->first();
+    }
+
+    /**
+     * Find the priced option item for a cart option within this product's
+     * own option groups (shared groups, or groups for the selected variant).
+     */
+    private function findOrderOptionItem(Product $product, ?ProductVariant $variant, array $opt): ?ProductOptionItem
+    {
+        $ref = $opt['hubriseOptionRef'] ?? null;
+
+        if ($ref === null || $ref === '') {
+            return null;
+        }
+
+        $scoped = ProductOptionItem::where('hubrise_option_ref', $ref)
+            ->whereHas('productOption', function ($q) use ($product, $variant) {
+                $q->where('product_id', $product->id)
+                    ->where(function ($qq) use ($variant) {
+                        $qq->whereNull('variant_id');
+                        if ($variant) {
+                            $qq->orWhere('variant_id', $variant->id);
+                        }
+                    });
+            });
+
+        if (!empty($opt['productId'])) {
+            $byProduct = (clone $scoped)->where('product_id', $opt['productId'])->first();
+            if ($byProduct) {
+                return $byProduct;
+            }
+        }
+
+        return $scoped->first();
     }
 
     private function pushOrderToHubRise($order, $calculationData)
@@ -1479,23 +1533,37 @@ class FrontendController extends Controller
         foreach ($calculationData['cartItems'] as $item) {
             $itemData = [
                 'product_name' => $item['product']->title,
-                'sku_ref' => $this->orderSkuRef($item['product'], !empty($item['attribute'])),
-                'price' => number_format($item['unitPrice'], 2, '.', '') . ' GBP',
+                'sku_ref' => $item['variantSku'] ?? $item['product']->sku_ref,
+                // HubRise item price is the SKU price only, excluding options
+                // (option prices are sent per-option below).
+                'price' => number_format((float) ($item['variantPrice'] ?? $item['product']->price), 2, '.', '') . ' GBP',
                 'quantity' => $item['quantity'],
                 'options' => []
             ];
 
+            if (!empty($item['variantName'])) {
+                $itemData['sku_name'] = $item['variantName'];
+            }
+
             if (!empty($item['options'])) {
+                $aggregated = [];
                 foreach ($item['options'] as $optionName => $optionValues) {
                     foreach ($optionValues as $opt) {
-                        $itemData['options'][] = [
-                            'option_list_name' => $optionName,
-                            'name' => $opt['title'],
-                            'ref' => (string)($opt['hubriseOptionRef'] ?? ''),
-                            'price' => number_format((float)($opt['price'] ?? 0), 2, '.', '') . ' GBP'
-                        ];
+                        $price = number_format((float) ($opt['price'] ?? 0), 2, '.', '');
+                        $key = $optionName . "\0" . (string) ($opt['hubriseOptionRef'] ?? '') . "\0" . ($opt['title'] ?? '') . "\0" . $price;
+                        if (!isset($aggregated[$key])) {
+                            $aggregated[$key] = [
+                                'option_list_name' => $optionName,
+                                'name' => $opt['title'],
+                                'ref' => (string) ($opt['hubriseOptionRef'] ?? ''),
+                                'price' => $price . ' GBP',
+                                'quantity' => 0,
+                            ];
+                        }
+                        $aggregated[$key]['quantity']++;
                     }
                 }
+                $itemData['options'] = array_values($aggregated);
             }
 
             $items[] = $itemData;

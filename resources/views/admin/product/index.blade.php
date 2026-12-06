@@ -106,35 +106,6 @@
 
                                 <div class="col-md-12">
                                     <hr>
-                                    <h6 class="mb-3">Product Attribute (Optional)</h6>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="has_attribute" name="has_attribute" value="1" onchange="toggleAttributeFields()">
-                                        <label class="form-check-label" for="has_attribute">
-                                            This product has an attribute option (e.g., Make it a Meal)
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6" id="attributeNameField" style="display: none;">
-                                    <label class="form-label">Attribute Name <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="attribute_name" name="attribute_name" 
-                                        placeholder="e.g., Make it a Meal">
-                                </div>
-
-                                <div class="col-md-6" id="attributePriceField" style="display: none;">
-                                    <label class="form-label">Extra Price <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">£</span>
-                                        <input type="number" class="form-control" id="attribute_price" name="attribute_price" 
-                                            step="0.01" min="0" placeholder="0.00">
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <hr>
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <h6 class="mb-0">Product Variants (SKUs)</h6>
                                         <button type="button" class="btn btn-sm btn-soft-primary" id="addVariantRow">
@@ -470,9 +441,6 @@
                 form_data.append("short_description", $("#short_description").val());
                 form_data.append("long_description", $(".summernote").summernote('code'));
                 form_data.append("product_type", $('input[name="product_type"]:checked').val());
-                form_data.append("has_attribute", $("#has_attribute").is(':checked') ? 1 : 0);
-                form_data.append("attribute_name", $("#attribute_name").val());
-                form_data.append("attribute_price", $("#attribute_price").val());
                 form_data.append("variants", JSON.stringify(collectVariants()));
                 
                 var imageInput = document.getElementById('image');
@@ -593,12 +561,6 @@
                 
                 let productType = data.status == 1 ? 'main' : 'sub';
                 $('input[name="product_type"][value="' + productType + '"]').prop('checked', true);
-                
-                $("#has_attribute").prop('checked', data.has_attribute == 1);
-                $("#attribute_name").val(data.attribute_name || '');
-                $("#attribute_price").val(data.attribute_price || '0.00');
-                
-                toggleAttributeFields();
 
                 var variants = Array.isArray(data.variants) ? data.variants : [];
                 renderVariants(variants.length ? variants : [{
@@ -634,26 +596,12 @@
                 $("#preview-image").attr('src', '/placeholder.webp');
                 $("#removeImageBtn").hide();
                 $('input[name="product_type"][value="main"]').prop('checked', true);
-                $("#has_attribute").prop('checked', false);
-                $("#attribute_name").val('');
-                $("#attribute_price").val('');
-                toggleAttributeFields();
                 renderVariants([]);
                 $("#addBtn").val('Create').html('Create');
                 $("#cardTitle").text('Add new Product');
                 currentProductId = null;
             }
         });
-
-        function toggleAttributeFields() {
-            if ($("#has_attribute").is(':checked')) {
-                $("#attributeNameField").slideDown(200);
-                $("#attributePriceField").slideDown(200);
-            } else {
-                $("#attributeNameField").slideUp(200);
-                $("#attributePriceField").slideUp(200);
-            }
-        }
     </script>
 
 @endsection
