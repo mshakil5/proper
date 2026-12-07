@@ -804,13 +804,17 @@ class FrontendController extends Controller
 
     public function placeOrder(Request $request)
     {
-        $shopState = $this->checkShopOpen();
-        if (!$shopState['open']) {
-            return response()->json([
-                'success' => false,
-                'message' => $shopState['message'],
-            ], 403);
-        }
+        // TEMPORARY (testing site only): shop-hours validation commented out
+        // so test orders can be placed outside opening hours. The user is
+        // watching HubRise/EPOS to verify the order arrives correctly.
+        // Re-enable (uncomment) before this code is pulled to the live site.
+        // $shopState = $this->checkShopOpen();
+        // if (!$shopState['open']) {
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => $shopState['message'],
+        //     ], 403);
+        // }
 
         if ($request->input('delivery.type') === 'delivery') {
             $request->validate([
