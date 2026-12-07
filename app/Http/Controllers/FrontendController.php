@@ -67,18 +67,6 @@ class FrontendController extends Controller
         $now = $now ? $now->copy()->tz('Europe/London') : Carbon::now('Europe/London');
         $day = $now->format('l');
 
-        // Temporary testing switch: when SHOP_HOURS_VALIDATION_ENABLED=false
-        // in .env (testing site only), treat the shop as always open so test
-        // orders can be placed outside opening hours. Production keeps it true.
-        if (!config('services.shop_hours_validation_enabled', true)) {
-            return [
-                'open' => true,
-                'message' => 'Open',
-                'day' => $day,
-                'now' => $now->format('Y-m-d H:i'),
-            ];
-        }
-
         $hours = self::SHOP_HOURS[$day] ?? null;
         if (!$hours) {
             return [
@@ -804,17 +792,13 @@ class FrontendController extends Controller
 
     public function placeOrder(Request $request)
     {
-        // TEMPORARY (testing site only): shop-hours validation commented out
-        // so test orders can be placed outside opening hours. The user is
-        // watching HubRise/EPOS to verify the order arrives correctly.
-        // Re-enable (uncomment) before this code is pulled to the live site.
-        // $shopState = $this->checkShopOpen();
-        // if (!$shopState['open']) {
-        //     return response()->json([
-        //         'success' => false,
-        //         'message' => $shopState['message'],
-        //     ], 403);
-        // }
+        $shopState = $this->checkShopOpen();
+        if (!$shopState['open']) {
+            return response()->json([
+                'success' => false,
+                'message' => $shopState['message'],
+            ], 403);
+        }
 
         if ($request->input('delivery.type') === 'delivery') {
             $request->validate([

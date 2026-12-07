@@ -27,11 +27,6 @@ return [
         'location_id'  => env('HUBRISE_LOCATION_ID'),
     ],
 
-    // Website shop-hours ordering validation (FrontendController::checkShopOpen).
-    // Keep true in production. Set SHOP_HOURS_VALIDATION_ENABLED=false in .env
-    // ONLY on a testing site to allow test orders outside opening hours.
-    'shop_hours_validation_enabled' => env('SHOP_HOURS_VALIDATION_ENABLED', true),
-
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
