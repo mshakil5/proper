@@ -67,6 +67,18 @@ class FrontendController extends Controller
         $now = $now ? $now->copy()->tz('Europe/London') : Carbon::now('Europe/London');
         $day = $now->format('l');
 
+        // Temporary testing switch: when SHOP_HOURS_VALIDATION_ENABLED=false
+        // in .env (testing site only), treat the shop as always open so test
+        // orders can be placed outside opening hours. Production keeps it true.
+        if (!config('services.shop_hours_validation_enabled', true)) {
+            return [
+                'open' => true,
+                'message' => 'Open',
+                'day' => $day,
+                'now' => $now->format('Y-m-d H:i'),
+            ];
+        }
+
         $hours = self::SHOP_HOURS[$day] ?? null;
         if (!$hours) {
             return [
