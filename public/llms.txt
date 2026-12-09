@@ -1,0 +1,38 @@
+# Proper Takeaways
+
+> Proper Takeaways is a takeaway restaurant at 11 Clifton Street, Lincoln, serving burgers, pizza, wraps, kebabs, fries and vegan options. Customers can browse the menu and order online for delivery or collection through this website.
+
+Base URL: https://www.propertakeaways.co.uk/
+
+### How ordering works
+
+- Browse the menu by category, or open an individual product page to see its description, price and available options.
+- Product pages follow the pattern `/product/{slug}` (for example, `/product/pizza-duo-meal`).
+- Add items to the order from the menu or product page, choose delivery or collection, and check delivery availability with a postcode before checkout.
+- Checkout is at `/checkout` and needs the items added first; it is not linked directly from the menu for that reason.
+- Gift cards can be purchased by logged-in customers from the Gift Cards page.
+
+## Main pages
+
+- [Home](https://www.propertakeaways.co.uk/): Homepage with featured products, our story highlights and location information.
+- [Menu](https://www.propertakeaways.co.uk/menu): The full menu, organised by category, with prices and product options.
+- [Our Story](https://www.propertakeaways.co.uk/our-story): Background about Proper Takeaways and its food.
+- [Find Us](https://www.propertakeaways.co.uk/find-us): How to find the restaurant in Lincoln, including its location.
+- [Gift Cards](https://www.propertakeaways.co.uk/gift-cards): Gift card packages available to purchase (login required).
+- [Earn Points](https://www.propertakeaways.co.uk/earn-points): Details of the restaurant's points/rewards scheme.
+- [Contact](https://www.propertakeaways.co.uk/contact): Contact form and ways to get in touch with the restaurant.
+
+## Legal
+
+- [Privacy Policy](https://www.propertakeaways.co.uk/privacy-policy): How customer data is handled.
+- [Terms and Conditions](https://www.propertakeaways.co.uk/terms-and-conditions): Terms for using this website and ordering.
+
+## Account
+
+- [Login](https://www.propertakeaways.co.uk/login): Sign in to an existing customer account.
+- [Register](https://www.propertakeaways.co.uk/register): Create a new customer account.
+
+## Machine-readable
+
+- [Sitemap](https://www.propertakeaways.co.uk/sitemap.xml): XML sitemap listing the public pages of this website.
+- [robots.txt](https://www.propertakeaways.co.uk/robots.txt): Crawling rules for automated tools.

@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:propertakeaways.co.uk:website:proper-takeaways",
+      "displayName": "Proper Takeaways",
+      "type": "application/vnd.propertakeaways.website+json",
+      "url": "https://www.propertakeaways.co.uk/",
+      "description": "Proper Takeaways is a takeaway restaurant at 11 Clifton Street, Lincoln, serving burgers, pizza, wraps, kebabs, fries and vegan options. Customers can browse the menu and products and place orders for delivery or collection through the website. A Markdown summary for LLMs is available at https://www.propertakeaways.co.uk/llms.txt",
+      "capabilities": [
+        "BrowseMenu",
+        "ViewProducts",
+        "ProductOptions",
+        "OrderForDelivery",
+        "OrderForCollection",
+        "GiftCards",
+        "StoreLocation"
+      ],
+      "representativeQueries": [
+        "What burgers, pizzas and wraps does Proper Takeaways in Lincoln serve?",
+        "Show me the menu and prices at Proper Takeaways",
+        "Where is Proper Takeaways located in Lincoln?",
+        "Can I order takeaway food for delivery or collection from Proper Takeaways?"
+      ],
+      "tags": [
+        "takeaway",
+        "restaurant",
+        "Lincoln",
+        "burgers",
+        "pizza",
+        "wraps",
+        "kebab",
+        "vegan",
+        "food delivery",
+        "food collection"
+      ]
+    }
+  ]
+}
