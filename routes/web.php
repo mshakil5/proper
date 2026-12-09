@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImageController;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,11 @@ Route::get('/clear', function() {
  Route::fallback(function () {
     return redirect('/');
 });
+
+// Resized copies of uploaded images (see ImageController)
+Route::get('/system/image/{path}', [ImageController::class, 'resize'])
+    ->where('path', '.*')
+    ->name('image.resize');
 
 require __DIR__.'/admin.php';
 require __DIR__.'/user.php';

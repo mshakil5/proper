@@ -33,7 +33,7 @@
 
                                     <div class="coupon-middle">
                                         <div class="coupon-branding">
-                                            <div class="brand-logo"><img src="{{ asset('uploads/company/' . $logo) }}" alt="Proper Takeaways logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;"></div>
+                                            <div class="brand-logo"><img src="{{ asset('uploads/company/' . $logo) }}" alt="Proper Takeaways logo" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;"></div>
                                             <small class="brand-url">www.propertakeaways.co.uk</small>
                                         </div>
                                         
@@ -111,6 +111,7 @@
 
 @section('script')
 <script>
+document.addEventListener('DOMContentLoaded', function () {
 $(function() {
     let selectedPackageId = null;
     let selectedAmount = null;
@@ -188,6 +189,7 @@ $(function() {
             }
         });
     });
+});
 });
 </script>
 @endsection

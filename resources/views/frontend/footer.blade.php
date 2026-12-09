@@ -104,7 +104,7 @@
                 </div>
 
                 <div class="footer-payment">
-                    <img src="{{ asset('payment-icon.webp') }}" alt="Payment Icons" class="payment-img">
+                    <img src="{{ asset('payment-icon.webp') }}" alt="Payment Icons" class="payment-img" width="286" height="23" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>

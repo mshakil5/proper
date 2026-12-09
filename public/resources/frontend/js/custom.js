@@ -149,3 +149,32 @@ $(document).on('click', '#backToTop', function (e) {
     $('html, body').animate({ scrollTop: 0 }, 600);
     return false;
 });
+
+// Lazy-load embedded maps (iframe.lazy-map) only when they approach the viewport.
+(function initLazyMaps() {
+    var frames = document.querySelectorAll('iframe.lazy-map');
+    if (!frames.length) return;
+
+    function load(frame) {
+        var src = frame.getAttribute('data-src');
+        if (src && !frame.getAttribute('src')) {
+            frame.setAttribute('src', src);
+        }
+    }
+
+    if (!('IntersectionObserver' in window)) {
+        frames.forEach(load);
+        return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                load(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { rootMargin: '600px 0px' });
+
+    frames.forEach(function (frame) { observer.observe(frame); });
+})();

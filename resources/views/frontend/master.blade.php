@@ -124,16 +124,15 @@
         </script>
     @endif --}}
 
-    <!-- Google tag (gtag.js) --> 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17928720054"></script> 
-    <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17928720054'); </script>
+    {{-- Duplicate gtag.js removed (Phase 2 perf): the identical tag above already loads it once. --}}
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" href="{{ asset('uploads/company/' . $company->fav_icon) }}" sizes="48x48">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
-    <link href="{{ asset('resources/backend/libs/sweetalert2/sweetalert2.min.css') }}?v={{ filemtime(public_path('resources/backend/libs/sweetalert2/sweetalert2.min.css')) }}" rel="stylesheet"
-        type="text/css" />
+    @stack('head-extra')
+    <link href="{{ asset('resources/vendor/bootstrap-5.3.2/css/bootstrap.min.css') }}" rel="stylesheet" />
+    <link href="{{ asset('resources/vendor/font-awesome-6.5.0/css/all.min.css') }}" rel="stylesheet" />
+    <link rel="preload" as="style" href="{{ asset('resources/backend/libs/sweetalert2/sweetalert2.min.css') }}?v={{ filemtime(public_path('resources/backend/libs/sweetalert2/sweetalert2.min.css')) }}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="{{ asset('resources/backend/libs/sweetalert2/sweetalert2.min.css') }}?v={{ filemtime(public_path('resources/backend/libs/sweetalert2/sweetalert2.min.css')) }}" rel="stylesheet" type="text/css"></noscript>
     <link href="{{ asset('resources/frontend/css/custom.css') }}?v={{ filemtime(public_path('resources/frontend/css/custom.css')) }}" rel="stylesheet">
 </head>
 
@@ -157,24 +156,24 @@
 
     @include('frontend.product-modal')
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script defer src="{{ asset('resources/vendor/jquery-3.7.1/jquery-3.7.1.min.js') }}"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="{{ asset('resources/vendor/bootstrap-5.3.2/js/bootstrap.bundle.min.js') }}"></script>
 
-    <script src="{{ asset('resources/backend/libs/sweetalert2/sweetalert2.min.js') }}?v={{ filemtime(public_path('resources/backend/libs/sweetalert2/sweetalert2.min.js')) }}"></script>
+    <script defer src="{{ asset('resources/backend/libs/sweetalert2/sweetalert2.min.js') }}?v={{ filemtime(public_path('resources/backend/libs/sweetalert2/sweetalert2.min.js')) }}"></script>
 
-    <script src="{{ asset('resources/frontend/js/custom.js') }}?v={{ filemtime(public_path('resources/frontend/js/custom.js')) }}"></script>
+    <script defer src="{{ asset('resources/frontend/js/custom.js') }}?v={{ filemtime(public_path('resources/frontend/js/custom.js')) }}"></script>
 
-    <script src="{{ asset('resources/frontend/js/cart.js') }}?v={{ filemtime(public_path('resources/frontend/js/cart.js')) }}"></script>
+    <script defer src="{{ asset('resources/frontend/js/cart.js') }}?v={{ filemtime(public_path('resources/frontend/js/cart.js')) }}"></script>
 
     @yield('script')
     
     @if(session('success'))
-        showSuccess('{{ session("success") }}');
+        <script>document.addEventListener('DOMContentLoaded', function () { showSuccess('{{ session("success") }}'); });</script>
     @endif
 
     @if(session('error'))
-        showError('{{ session("error") }}');
+        <script>document.addEventListener('DOMContentLoaded', function () { showError('{{ session("error") }}'); });</script>
     @endif
 
     <button id="backToTop" title="Back to top" aria-label="Back to top">

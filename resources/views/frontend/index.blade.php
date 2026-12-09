@@ -1,5 +1,15 @@
 @extends('frontend.master')
 
+@push('head-extra')
+    @php $firstSlider = $sliders->first(); @endphp
+    @if ($firstSlider && $firstSlider->image)
+        <link rel="preload" as="image" fetchpriority="high"
+            href="{{ \App\Support\ResizedImage::url($firstSlider->image, 800) }}"
+            imagesrcset="{{ \App\Support\ResizedImage::srcset($firstSlider->image) }}"
+            imagesizes="(max-width: 767px) 94vw, 546px">
+    @endif
+@endpush
+
 @section('content')
     @foreach ($sections as $section)
         @if ($section->name == 'hero')
@@ -85,8 +95,17 @@
                                 <div class="carousel-inner rounded-4 shadow-lg">
                                     @foreach ($sliders as $key => $slider)
                                         <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
-                                            <img src="{{ asset($slider->image) }}" class="d-block w-100"
-                                                alt="{{ $slider->title }}">
+                                            @if ($slider->image)
+                                                <img src="{{ \App\Support\ResizedImage::url($slider->image, 800) }}"
+                                                    srcset="{{ \App\Support\ResizedImage::srcset($slider->image) }}"
+                                                    sizes="(max-width: 767px) 94vw, 546px"
+                                                    fetchpriority="{{ $key == 0 ? 'high' : 'low' }}"
+                                                    loading="{{ $key == 0 ? 'eager' : 'lazy' }}" decoding="async"
+                                                    class="d-block w-100" alt="{{ $slider->title }}">
+                                            @else
+                                                <img src="{{ asset('placeholder.webp') }}" class="d-block w-100"
+                                                    alt="{{ $slider->title }}">
+                                            @endif
                                         </div>
                                     @endforeach
                                 </div>
@@ -142,9 +161,14 @@
             <div class="row">
 
                 <div class="col-lg-5 mb-4 mb-lg-0 d-flex">
-                    <img src="{{ asset('uploads/meta_image/' . $bottomAbout->meta_image) }}" alt="Bottom About Image"
-                        style="width:100%; flex:1; object-fit:cover; border-radius:16px; 
-                            transition: transform 0.5s ease; 
+                    @php $bottomDims = \App\Support\ResizedImage::dimensions('uploads/meta_image/' . $bottomAbout->meta_image); @endphp
+                    <img src="{{ \App\Support\ResizedImage::url('uploads/meta_image/' . $bottomAbout->meta_image, 1000) }}"
+                        srcset="{{ \App\Support\ResizedImage::srcset('uploads/meta_image/' . $bottomAbout->meta_image) }}"
+                        sizes="(max-width: 991px) 94vw, 520px"
+                        width="{{ $bottomDims[0] ?? 683 }}" height="{{ $bottomDims[1] ?? 880 }}"
+                        loading="lazy" decoding="async" alt="Bottom About Image"
+                        style="width:100%; flex:1; object-fit:cover; border-radius:16px;
+                            transition: transform 0.5s ease;
                             box-shadow: 0 6px 20px rgba(0,0,0,0.1);">
                 </div>
 

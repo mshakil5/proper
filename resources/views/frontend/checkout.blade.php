@@ -486,6 +486,7 @@
 
 @section('script')
     <script>
+        document.addEventListener('DOMContentLoaded', function () {
         $(function() {
             let checkoutData = JSON.parse(localStorage.getItem('checkoutData')) || null;
             let foundAddresses = [];
@@ -1227,6 +1228,7 @@
                 $('#paymentCash').prop('checked', false);
                 selectedPaymentMethod = null;
             }
+        });
         });
     </script>
 @endsection

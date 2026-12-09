@@ -55,7 +55,10 @@
                     <div class="food-card rounded-xl" data-cat="{{ strtolower($category->name) }}"
                         style="display: {{ strtolower($category->name) === $firstCategoryName ? 'block' : 'none' }};">
                         <div class="img-wrap">
-                            <img src="{{ asset($product->image) }}" alt="{{ $product->title }}">
+                            <img src="{{ \App\Support\ResizedImage::url($product->image, 800) }}"
+                                srcset="{{ \App\Support\ResizedImage::srcset($product->image) }}"
+                                sizes="(max-width: 576px) 94vw, (max-width: 900px) 44vw, (max-width: 1200px) 29vw, 340px"
+                                loading="lazy" decoding="async" alt="{{ $product->title }}">
                         </div>
                         <div class="card-body">
                             <h{{ request()->routeIs('home') ? '3' : '2' }} class="card-title">{{ $product->title }}</h{{ request()->routeIs('home') ? '3' : '2' }}>

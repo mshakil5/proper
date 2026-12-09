@@ -9,28 +9,28 @@
                 <div class="row g-3 mb-4">
                     <div class="col-12">
                         <div class="collage-item" style="height: 220px;">
-                            <img src="https://images.unsplash.com/photo-1528712306091-ed0763094c98?auto=format&fit=crop&w=800&q=80"
-                                alt="kitchen-1" class="w-100 h-100">
+                            <img src="https://images.unsplash.com/photo-1528712306091-ed0763094c98?auto=format&fit=crop&w=700&q=70"
+                                alt="kitchen-1" class="w-100 h-100" loading="lazy" decoding="async">
                         </div>
                     </div>
 
                     <div class="col-6">
                         <div class="collage-item" style="height: 180px;">
-                            <img src="https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=800&q=80"
-                                alt="chef" class="w-100 h-100">
+                            <img src="https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=700&q=70"
+                                alt="chef" class="w-100 h-100" loading="lazy" decoding="async">
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="collage-item" style="height: 180px;">
-                            <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80"
-                                alt="fries" class="w-100 h-100">
+                            <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=700&q=70"
+                                alt="fries" class="w-100 h-100" loading="lazy" decoding="async">
                         </div>
                     </div>
 
                     <div class="col-12">
                         <div class="collage-item" style="height: 200px;">
-                            <img src="{{ asset('burger.jpg') }}"
-                                alt="table" class="w-100 h-100">
+                            <img src="{{ asset('burger.jpg') }}" width="1000" height="550"
+                                alt="table" class="w-100 h-100" loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>

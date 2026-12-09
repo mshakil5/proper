@@ -12,10 +12,13 @@
         <div class="col-lg-8">
             <div class="map-card p-3">
                 <iframe
-                    src="{{ $company->google_map ?? '' }}"
+                    data-src="{{ $company->google_map ?? '' }}"
                     title="Map showing the location of Proper Takeaways, 11 Clifton Street, Lincoln"
                     width="500" style="height: 450px;" allowfullscreen="" loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade" class="map-img"></iframe>
+                    referrerpolicy="no-referrer-when-downgrade" class="map-img lazy-map"></iframe>
+                <noscript>
+                    <iframe src="{{ $company->google_map ?? '' }}" title="Map showing the location of Proper Takeaways, 11 Clifton Street, Lincoln" width="500" style="height: 450px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="map-img"></iframe>
+                </noscript>
 
             </div>
         </div>

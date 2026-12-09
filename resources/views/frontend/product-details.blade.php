@@ -29,8 +29,13 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="product-details-image">
-                        <img src="{{ asset($product->image) }}" alt="{{ $product->title }}" class="img-fluid rounded-4"
-                            loading="lazy">
+                        @php $productDims = \App\Support\ResizedImage::dimensions($product->image); @endphp
+                        <img src="{{ \App\Support\ResizedImage::url($product->image, 1200) }}"
+                            srcset="{{ \App\Support\ResizedImage::srcset($product->image, [800, 1200]) }}"
+                            sizes="(max-width: 767px) 94vw, 600px"
+                            width="{{ $productDims[0] ?? 1200 }}" height="{{ $productDims[1] ?? 800 }}"
+                            fetchpriority="high" decoding="async"
+                            alt="{{ $product->title }}" class="img-fluid rounded-4">
                         @if ($product->tag)
                             <span class="product-badge">{{ $product->tag->name }}</span>
                         @endif

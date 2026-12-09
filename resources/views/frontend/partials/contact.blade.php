@@ -143,10 +143,8 @@
     font-size: 16px;  /* slightly bigger */
 }
 </style>
-<!-- jQuery CDN -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
 <script>
+document.addEventListener('DOMContentLoaded', function () {
 $(function() {
     function generateCaptcha() {
         let num1 = Math.floor(Math.random() * 10) + 1;
@@ -176,5 +174,6 @@ $(function() {
     @if(session('success'))
         $('.sent-message').removeClass('d-none');
     @endif
+});
 });
 </script>
