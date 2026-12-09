@@ -4,7 +4,7 @@
             @if(isset($company->company_logo) && $company->company_logo != '')
                 <img 
                     id="company_logo_preview"
-                    src="{{ asset('uploads/company/' . $company->company_logo) }}"
+                    src="{{ \App\Support\ResizedImage::url('/uploads/company/' . $company->company_logo, 360) }}"
                     alt="{{ $company->company_name ?? '' }}"
                     class="me-2"
                     style="width:180px; height:40px; object-fit:contain;"

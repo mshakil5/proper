@@ -25,8 +25,8 @@
                     <div class="d-flex align-items-start gap-3">
                         <div>
                             @if (isset($company->company_logo) && $company->company_logo != '')
-                                <img id="footer_logo_preview"
-                                    src="{{ asset('uploads/company/' . $company->company_logo) }}" alt="{{ $company->company_name ?? '' }}"
+                                <img id="footer_logo_preview" loading="lazy" decoding="async"
+                                    src="{{ \App\Support\ResizedImage::url('/uploads/company/' . $company->company_logo, 360) }}" alt="{{ $company->company_name ?? '' }}"
                                     style="width:260px; height:60px; object-fit:contain;">
                             @endif
                             <p style="margin-top:8px;color:#c0c0c0">{{ $company->footer_content ?? '' }}</p>

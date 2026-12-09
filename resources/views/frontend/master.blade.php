@@ -102,6 +102,7 @@
         <meta name="google-site-verification" content="{{ $company->google_site_verification }}">
     @endif
 
+    <link rel="preconnect" href="https://www.googletagmanager.com">
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17928720054"></script>
     <script>
     window.dataLayer = window.dataLayer || [];
@@ -130,7 +131,9 @@
     <link rel="icon" href="{{ asset('uploads/company/' . $company->fav_icon) }}" sizes="48x48">
     @stack('head-extra')
     <link href="{{ asset('resources/vendor/bootstrap-5.3.2/css/bootstrap.min.css') }}" rel="stylesheet" />
-    <link href="{{ asset('resources/vendor/font-awesome-6.5.0/css/all.min.css') }}" rel="stylesheet" />
+    <style>.fa,.fas,.far,.fab,.fa-solid,.fa-regular,.fa-brands{display:inline-block;width:1em;text-align:center}</style>
+    <link rel="preload" as="style" href="{{ asset('resources/vendor/font-awesome-6.5.0/css/all.min.css') }}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="{{ asset('resources/vendor/font-awesome-6.5.0/css/all.min.css') }}" rel="stylesheet" type="text/css"></noscript>
     <link rel="preload" as="style" href="{{ asset('resources/backend/libs/sweetalert2/sweetalert2.min.css') }}?v={{ filemtime(public_path('resources/backend/libs/sweetalert2/sweetalert2.min.css')) }}" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="{{ asset('resources/backend/libs/sweetalert2/sweetalert2.min.css') }}?v={{ filemtime(public_path('resources/backend/libs/sweetalert2/sweetalert2.min.css')) }}" rel="stylesheet" type="text/css"></noscript>
     <link href="{{ asset('resources/frontend/css/custom.css') }}?v={{ filemtime(public_path('resources/frontend/css/custom.css')) }}" rel="stylesheet">
