@@ -19,7 +19,7 @@
 <section id="product" class="section bg-light">
     <div class="container-fluid">
         <section class="section-head">
-            <h1 class="big-title">Popular <span class="accent">Picks</span></h1>
+            <h{{ request()->routeIs('home') ? '2' : '1' }} class="big-title">Popular <span class="accent">Picks</span></h{{ request()->routeIs('home') ? '2' : '1' }}>
             <p class="subtxt">Discover our most-loved dishes, crafted with the finest ingredients and bursting with
                 flavour</p>
         </section>
@@ -27,13 +27,14 @@
             <div class="search-container">
                 <div class="search-box">
                     <i class="fas fa-search search-icon"></i>
-                    <input 
-                        type="text" 
-                        id="productSearch" 
-                        class="search-input" 
+                    <input
+                        type="text"
+                        id="productSearch"
+                        class="search-input"
                         placeholder="Search products, categories..."
+                        aria-label="Search products and categories"
                     >
-                    <button id="clearSearch" class="search-clear-btn">
+                    <button type="button" id="clearSearch" class="search-clear-btn" aria-label="Clear search">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -41,11 +42,11 @@
             </div>
         </div>
         <div class="category-pills" id="categoryPills">
-            <div class="pill" data-filter="all">All</div>
+            <button type="button" class="pill" data-filter="all">All</button>
             @foreach ($categories as $key => $category)
-                <div class="pill {{ $key === 0 ? 'active' : '' }}" data-filter="{{ strtolower($category->name) }}">
+                <button type="button" class="pill {{ $key === 0 ? 'active' : '' }}" data-filter="{{ strtolower($category->name) }}">
                     {{ $category->name }}
-                </div>
+                </button>
             @endforeach
         </div>
         <div class="cards-grid container" id="cardsGrid">
@@ -57,14 +58,15 @@
                             <img src="{{ asset($product->image) }}" alt="{{ $product->title }}">
                         </div>
                         <div class="card-body">
-                            <h3 class="card-title">{{ $product->title }}</h3>
+                            <h{{ request()->routeIs('home') ? '3' : '2' }} class="card-title">{{ $product->title }}</h{{ request()->routeIs('home') ? '3' : '2' }}>
                             <div class="card-desc">{!! $product->short_description !!}</div>
                             <div class="card-foot">
                                 <div class="tag">{{ $category->name }}</div>
                                 <div style="display:flex;align-items:center;gap:18px;">
                                     <div class="price">£{{ number_format($product->price, 2) }}</div>
                                     @if($product->stock_status === 'in_stock')
-                                    <a href="javascript:void(0)"
+                                    <a href="{{ route('product.details', $product->slug) }}"
+                                        aria-label="Add to Order: {{ $product->title }}"
                                         class="btn btn-order open-product addToOrderBtn"
                                         data-id="{{ $product->id }}"
                                         data-price="{{ $product->price }}"
@@ -75,7 +77,7 @@
                                         data-has-options="{{ $product->activeOptions()->exists() ? 1 : 0 }}"
                                         >Add to Order</a>
                                     @else
-                                    <a href="javascript:void(0)" class="btn btn-outline-dark fw-bold btn-rounded">Out of Stock</a>
+                                    <span class="btn btn-outline-dark fw-bold btn-rounded" aria-disabled="true">Out of Stock</span>
                                     @endif
                                 </div>
                             </div>

@@ -6,7 +6,7 @@
                 <h3>Cookie Preferences</h3>
                 <p>We use cookies to improve your experience, analyze traffic, and support marketing.</p>
                 <div class="ck-links">
-                    <a onclick="openSettings()">Customize</a>
+                    <button type="button" onclick="openSettings()">Customize</button>
                 </div>
             </div>
         </div>
@@ -21,7 +21,7 @@
     <div class="ck-modal-content">
         <div class="ck-modal-header">
             <h2>Cookie Settings</h2>
-            <button class="ck-close-btn" onclick="closeModal('settings-modal')">&times;</button>
+            <button class="ck-close-btn" onclick="closeModal('settings-modal')" aria-label="Close cookie settings">&times;</button>
         </div>
         <div class="ck-modal-body">
             <div class="ck-options">
@@ -119,25 +119,32 @@
 
     .ck-text p {
         font-size: 13px;
-        color: #777;
+        color: #595959;
         margin: 0 0 8px 0;
         line-height: 1.5;
     }
 
-    .ck-links a {
-        color: #ff8a00;
+    .ck-links a,
+    .ck-links button {
+        color: #b45309;
         text-decoration: none;
         font-weight: 700;
         cursor: pointer;
         font-size: 13px;
         transition: color 0.2s ease;
-        border-bottom: 1px dashed rgba(255,138,0,0.4);
+        border-bottom: 1px dashed rgba(180,83,9,0.45);
         padding-bottom: 1px;
+        background: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        font-family: inherit;
     }
 
-    .ck-links a:hover {
-        color: #ff5a00;
-        border-bottom-color: #ff5a00;
+    .ck-links a:hover,
+    .ck-links button:hover {
+        color: #9a3412;
+        border-bottom-color: #9a3412;
     }
 
     .ck-buttons {
@@ -161,8 +168,8 @@
 
     .ck-btn-reject {
         background: #fff;
-        color: #ff5a00;
-        border: 2px solid rgba(255, 90, 0, 0.25);
+        color: #c2410c;
+        border: 2px solid rgba(194, 65, 12, 0.35);
     }
 
     .ck-btn-reject:hover {
@@ -252,6 +259,10 @@
         background: rgba(255, 90, 0, 0.18);
     }
 
+    .ck-close-btn {
+        color: #c2410c;
+    }
+
     .ck-modal-body {
         padding: 20px 25px;
     }
@@ -303,7 +314,7 @@
 
     .ck-required-badge {
         background: rgba(255,90,0,0.1);
-        color: #ff5a00;
+        color: #b45309;
         font-size: 11px;
         font-weight: 700;
         padding: 2px 8px;
@@ -313,7 +324,7 @@
 
     .ck-option-desc {
         font-size: 12px;
-        color: #888;
+        color: #595959;
         display: block;
         margin-top: 3px;
     }

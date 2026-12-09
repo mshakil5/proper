@@ -672,7 +672,8 @@ $(function () {
         });
     }
 
-    $(document).on('click', '.open-product', function () {
+    $(document).on('click', '.open-product', function (e) {
+        e.preventDefault();
         let hasOptions = $(this).data('has-options') == 1;
 
         if (!hasOptions) {
@@ -1124,7 +1125,7 @@ $(function () {
             url: '/get-category-products',
             type: 'GET',
             data: { 
-                category_name: 'Treats for Furry Friends' 
+                category_name: 'Treats for your furry friends' 
             },
             dataType: 'json',
             success: function(response) {

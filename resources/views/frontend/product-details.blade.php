@@ -57,7 +57,7 @@
                     </div>
 
                     <div class="description-section mb-5">
-                        <h3 class="fs-5 fw-bold mb-2">Description</h3>
+                        <h2 class="fs-5 fw-bold mb-2">Description</h2>
                         <p class="product-description">
                             {!! $product->short_description ?? $product->long_description !!}
                         </p>
@@ -87,7 +87,7 @@
 
                     @if ($product->activeOptions->count() > 0)
                         <div class="options-section">
-                            <h3 class="fs-5 fw-bold mb-3">Options</h3>
+                            <h2 class="fs-5 fw-bold mb-3">Options</h2>
                             @foreach ($product->activeOptions as $option)
                                 <div class="product-section mb-4">
                                     <div class="product-section-title mb-2">

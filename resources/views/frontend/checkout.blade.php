@@ -2,12 +2,13 @@
 
 @section('content')
     <div class="checkout-wrapper">
+        <h1 class="visually-hidden">Checkout</h1>
         <div class="container py-4">
             <div class="row g-4">
                 <div class="col-lg-8">
                     @if (!auth()->check())
                         <div class="checkout-card">
-                            <h5 class="checkout-title">Checkout As</h5>
+                            <h2 class="checkout-title">Checkout As</h2>
                             {{-- Tab Buttons --}}
                             <div class="nav nav-tabs" role="tablist" id="customerTypeTabs">
                                 <button class="nav-link {{ !$errors->any() ? 'active' : '' }}" id="guest-tab"
@@ -34,8 +35,8 @@
                             <div class="tab-pane fade {{ !$errors->any() ? 'show active' : '' }}" id="guestPanel"
                                 role="tabpanel">
                                 <div class="checkout-card">
-                                    <h5 class="checkout-title">Guest Details</h5>
-                                    <div class="alert mb-3 text-white" style="background:#ff8a00;">
+                                    <h2 class="checkout-title">Guest Details</h2>
+                                    <div class="alert mb-3 text-white" style="background:#b45309;">
                                         <i class="fas fa-info-circle"></i>
                                         Checkout as guest – you may lose loyalty points and exclusive features.
                                     </div>
@@ -69,7 +70,7 @@
                             <div class="tab-pane fade {{ $errors->any() && !old('first_name') && !old('last_name') && !old('phone') ? 'show active' : '' }}"
                                 id="existingPanel" role="tabpanel">
                                 <div class="checkout-card">
-                                    <h5 class="checkout-title">Login to Your Account</h5>
+                                    <h2 class="checkout-title">Login to Your Account</h2>
                                     <form id="loginForm" method="POST" action="{{ route('login') }}"
                                         onsubmit="let b=this.querySelector('[type=submit]');b.disabled=true;b.innerHTML='<span>Please wait...</span><i class=\'fas fa-spinner fa-spin\'></i>';">
                                         @csrf
@@ -106,7 +107,7 @@
                             <div class="tab-pane fade {{ (old('first_name') || old('last_name') || old('phone')) && $errors->any() ? 'show active' : '' }}"
                                 id="registerPanel" role="tabpanel">
                                 <div class="checkout-card">
-                                    <h5 class="checkout-title">Create New Account</h5>
+                                    <h2 class="checkout-title">Create New Account</h2>
                                     <form id="registerForm" method="POST" action="{{ route('register') }}"
                                         onsubmit="let b=this.querySelector('[type=submit]');b.disabled=true;b.innerHTML='<span>Please wait...</span><i class=\'fas fa-spinner fa-spin\'></i>';">
                                         @csrf
@@ -195,7 +196,7 @@
                     @else
                         {{-- Authenticated User Panel --}}
                         <div class="checkout-card">
-                            <h5 class="checkout-title">Customer Information</h5>
+                            <h2 class="checkout-title">Customer Information</h2>
                             <form id="authUserForm">
                                 <div class="row g-3">
                                     <div class="col-md-6">
@@ -224,14 +225,14 @@
                     @endif
 
                     <div class="checkout-card" id="addressCard">
-                        <h5 class="checkout-title">
+                        <h2 class="checkout-title">
                             Delivery Address
                             @auth
                                 <small style="font-size:11px; color:#999;">
                                     (may be different from your profile address)
                                 </small>
                             @endauth
-                        </h5>
+                        </h2>
                         <div class="row g-3 mb-3">
                             <div class="col-md-8">
                                 <label class="form-label">Postcode <span class="required">*</span></label>
@@ -278,7 +279,7 @@
                     </div>
 
                     <div class="checkout-card">
-                        <h5 class="checkout-title">Order Notes</h5>
+                        <h2 class="checkout-title">Order Notes</h2>
                         <form id="notesForm">
                             <div class="row g-3">
                                 <div class="col-12">
@@ -293,7 +294,7 @@
                     <div class="row g-4">
                         <div class="col-md-6">
                             <div class="checkout-card">
-                                <h5 class="checkout-title">Delivery Details</h5>
+                                <h2 class="checkout-title">Delivery Details</h2>
                                 <div id="deliveryDetailsDisplay">
                                     <div class="delivery-detail-row">
                                         <span class="detail-label">Type:</span>
@@ -317,7 +318,7 @@
 
                         <div class="col-md-6">
                             <div class="checkout-card">
-                                <h5 class="checkout-title">Payment Method</h5>
+                                <h2 class="checkout-title">Payment Method</h2>
                                 <form id="paymentForm">
                                     <div class="payment-options">
                                         <div class="payment-option" id="paymentCashOption">
@@ -367,7 +368,7 @@
 
                 <div class="col-lg-4">
                     <div class="order-summary-card">
-                        <h5 class="checkout-title">Order Summary</h5>
+                        <h2 class="checkout-title">Order Summary</h2>
                         <div class="checkout-cart-body" id="summaryItemsContainer">
                         </div>
 
@@ -398,9 +399,9 @@
 
                             @if ($userAvailablePoints >= config('loyalty.points_per_pound_redeemed', 100) && auth()->user()->total_orders > 0)
                                 <div class="points-redemption-section">
-                                    <h6 class="points-section-title">
+                                    <h3 class="points-section-title">
                                         <i class="fas fa-star"></i> Redeem Points
-                                    </h6>
+                                    </h3>
 
                                     <div class="custom-control custom-checkbox">
                                         <input type="checkbox" class="custom-control-input form-check-input"

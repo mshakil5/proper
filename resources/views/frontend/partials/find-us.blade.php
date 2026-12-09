@@ -5,7 +5,7 @@
 
 <section class="find-us container p-3  align-items-center">
     {{-- <div class="eyebrow">{{ $findUs->short_title ?? '' }}</div> --}}
-    <h1 class="big-title">{{ $findUs->long_title ?? '' }} <span style="color:var(--orange)">{!! $findUs->short_description ?? '' !!}</span></h1>
+    <h{{ request()->routeIs('home') ? '2' : '1' }} class="big-title">{{ $findUs->long_title ?? '' }} <span style="color:var(--accent)">{!! $findUs->short_description ?? '' !!}</span></h{{ request()->routeIs('home') ? '2' : '1' }}>
     <p class="subtitle">{!! $findUs->long_description ?? '' !!}</p>
 
     <div class="row align-items-start gy-4">
@@ -13,6 +13,7 @@
             <div class="map-card p-3">
                 <iframe
                     src="{{ $company->google_map ?? '' }}"
+                    title="Map showing the location of Proper Takeaways, 11 Clifton Street, Lincoln"
                     width="500" style="height: 450px;" allowfullscreen="" loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade" class="map-img"></iframe>
 
@@ -24,7 +25,7 @@
             <div class="info-card d-flex align-items-start">
                 <div class="icon"><i class="fa-solid fa-location-dot"></i></div>
                 <div>
-                    <h5 class="fw-bold">Address</h5>
+                    <h{{ request()->routeIs('home') ? '3' : '2' }} class="fw-bold fs-5">Address</h{{ request()->routeIs('home') ? '3' : '2' }}>
                     <p class="company-info">{{ $company->company_name ?? '' }}
                         <br>{{ $company->address1 ?? '' }}</p>
                 </div>
@@ -33,7 +34,7 @@
             <div class="info-card d-flex align-items-start">
                 <div class="icon"><i class="fa-regular fa-clock"></i></div>
                 <div>
-                    <h5 class="fw-bold">Opening Hours</h5>
+                    <h{{ request()->routeIs('home') ? '3' : '2' }} class="fw-bold fs-5">Opening Hours</h{{ request()->routeIs('home') ? '3' : '2' }}>
                     {{-- <p class="company-info mb-2">
                         Monday - Sunday: 4:00 PM - 10:30 PM
                     </p> --}}
@@ -50,13 +51,13 @@
             <div class="info-card d-flex align-items-start">
                 <div class="icon"><i class="fa-solid fa-phone"></i></div>
                 <div>
-                    <h5 class="fw-bold">Phone</h5>
+                    <h{{ request()->routeIs('home') ? '3' : '2' }} class="fw-bold fs-5">Phone</h{{ request()->routeIs('home') ? '3' : '2' }}>
                     <p class="company-info">{{ $company->phone1 ?? '' }}</p>
                 </div>
             </div>
 
             <div class="delivery-card mt-3">
-                <h5 class="fw-bold mb-3" style="margin-bottom:8px;">Minimum Order For Delivery</h5>
+                <h{{ request()->routeIs('home') ? '3' : '2' }} class="fw-bold fs-5 mb-3" style="margin-bottom:8px;">Minimum Order For Delivery</h{{ request()->routeIs('home') ? '3' : '2' }}>
                 
                 <div class="d-flex justify-content-between align-items-center">
                     <p class="order-info mb-0">Minimum Order Within 4 Miles</p>

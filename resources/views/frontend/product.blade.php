@@ -14,11 +14,11 @@
             @if ($product->tag)
                 <span class="product-badge">{{ $product->tag->name ?? '' }}</span>
             @endif
-            <button type="button" data-bs-dismiss="modal" class="product-modal-close">&times;</button>
+            <button type="button" data-bs-dismiss="modal" class="product-modal-close" aria-label="Close product options">&times;</button>
         </div>
 
         <div class="product-modal-body">
-            <div class="product-title" id="productTitle">{{ $product->title ?? '' }}</div>
+            <h2 class="product-title" id="productTitle">{{ $product->title ?? '' }}</h2>
             <span class="product-category" id="productCategory">{{ $product->category->name ?? '' }}</span>
             <p class="product-description" id="productDescription">
                 {{ $product->short_description ?? ($product->long_description ?? '') }}</p>
@@ -95,7 +95,7 @@
                                             <div class="cart-qty-control"
                                                 style="display: flex; align-items: center; gap: 8px;">
                                                 <button type="button" class="cart-qty-btn sauce-qty-minus"
-                                                    data-item-id="{{ $item->product_id }}">−</button>
+                                                    data-item-id="{{ $item->product_id }}" aria-label="Remove one {{ $optionTitle }}">−</button>
                                                 <span class="cart-qty-display sauce-qty-input" value="0"
                                                     min="0" max="3"
                                                     data-item-id="{{ $item->product_id }}"
@@ -103,7 +103,7 @@
                                                     data-title="{{ $optionTitle }}"
                                                     data-hubrise-option-ref="{{ $item->hubrise_option_ref ?? '' }}">0</span>
                                                 <button type="button" class="cart-qty-btn sauce-qty-plus"
-                                                    data-item-id="{{ $item->product_id }}">+</button>
+                                                    data-item-id="{{ $item->product_id }}" aria-label="Add one {{ $optionTitle }}">+</button>
                                             </div>
                                         </div>
                                     @else
@@ -137,9 +137,9 @@
 
         <div class="product-modal-footer">
             <div class="quantity-control">
-                <button type="button" class="qty-btn qty-minus">−</button>
-                <input type="number" id="quantity" value="1" min="1" class="qty-input">
-                <button type="button" class="qty-btn qty-plus">+</button>
+                <button type="button" class="qty-btn qty-minus" aria-label="Decrease quantity">−</button>
+                <input type="number" id="quantity" value="1" min="1" class="qty-input" aria-label="Quantity">
+                <button type="button" class="qty-btn qty-plus" aria-label="Increase quantity">+</button>
             </div>
             <div class="price-section">
                 <span class="price-label">Total Price</span>

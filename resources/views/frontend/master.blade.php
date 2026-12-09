@@ -139,9 +139,13 @@
 
 <body>
 
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
     @include('frontend.header')
 
-    @yield('content')
+    <main id="main-content">
+        @yield('content')
+    </main>
 
     @if (!request()->routeIs('checkout'))
         @include('frontend.cart')
@@ -173,7 +177,7 @@
         showError('{{ session("error") }}');
     @endif
 
-    <button id="backToTop" title="Back to top">
+    <button id="backToTop" title="Back to top" aria-label="Back to top">
         <i class="fa fa-chevron-up"></i>
     </button>
 

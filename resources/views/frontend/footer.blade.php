@@ -9,7 +9,7 @@
                     <form class="d-flex justify-content-lg-end align-items-center subscribe-box" id="subscribeForm"
                         onsubmit="return false;">
                         <input class="subscribe-input me-2" id="subscriberEmail" placeholder="Enter your email"
-                            type="email" required>
+                            type="email" required aria-label="Email address">
                         <button class="subscribe-btn" id="subscribeBtn"><i class="fa-solid fa-paper-plane"></i>
                             Subscribe</button>
                     </form>
@@ -31,17 +31,17 @@
                             @endif
                             <p style="margin-top:8px;color:#c0c0c0">{{ $company->footer_content ?? '' }}</p>
                             <div class="mt-2">
-                                <a target="_blank" class="me-2" href="{{ $company->instagram ?? '' }}"><i
-                                        class="fa-brands fa-instagram"></i></a>
-                                <a target="_blank" class="me-2" href="{{ $company->facebook ?? '' }}"><i
-                                        class="fa-brands fa-facebook"></i></a>
+                                <a target="_blank" rel="noopener" class="me-2" href="{{ $company->instagram ?? '' }}" aria-label="Proper Takeaways on Instagram"><i
+                                        class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+                                <a target="_blank" rel="noopener" class="me-2" href="{{ $company->facebook ?? '' }}" aria-label="Proper Takeaways on Facebook"><i
+                                        class="fa-brands fa-facebook" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-4 col-md-2">
-                    <h6 style="color:#fff">Quick Links</h6>
+                    <h2 class="fs-6" style="color:#fff">Quick Links</h2>
                     <ul class="list-unstyled mt-2">
                         <li><a href="{{ route('home') }}">Home</a></li>
                         <li><a href="{{ route('menu') }}">Menu</a></li>
@@ -71,7 +71,7 @@
 
                 @foreach($chunks as $chunk)
                     <div class="col-4 col-md-2">
-                        <h6 style="color:#fff">Menu</h6>
+                        <h2 class="fs-6" style="color:#fff">Menu</h2>
                         <ul class="list-unstyled mt-2">
                             @foreach($chunk as $name)
                                 <li><a class="text-wrap" href="{{ route('menu') }}">{{ $name }}</a></li>
@@ -81,7 +81,7 @@
                 @endforeach
 
                 <div class="col-md-2">
-                    <h6 style="color:#fff">Contact Us</h6>
+                    <h2 class="fs-6" style="color:#fff">Contact Us</h2>
                     <p class="mt-2" style="color:#cfcfcf">{{ $company->company_name ?? '' }}
                         <br>{{ $company->address1 ?? '' }}<br>
                         {{ $company->phone1 ?? '' }}<br>

@@ -373,8 +373,8 @@ class FrontendController extends Controller
     {
         $menu = Master::firstOrCreate(['name' => 'Menu']);
         $this->seo(
-            $menu->meta_title,
-            $menu->meta_description,
+            $menu->meta_title ?: 'Menu | Proper Takeaways',
+            $menu->meta_description ?: 'Browse the full Proper Takeaways menu — smash burgers, pizza, wraps, kebabs, bowls, vegan options and more, delivered fresh to your door in Lincoln.',
             $menu->meta_keywords,
             $menu->meta_image ? asset('uploads/meta_image/' . $menu->meta_image) : null
         );
@@ -389,8 +389,8 @@ class FrontendController extends Controller
     {
         $menu = Master::firstOrCreate(['name' => 'our-story']);
         $this->seo(
-            $menu->meta_title,
-            $menu->meta_description,
+            $menu->meta_title ?: 'Our Story | Proper Takeaways',
+            $menu->meta_description ?: 'Discover the story behind Proper Takeaways in Lincoln — one order, one delivery, and a menu that brings the whole family together.',
             $menu->meta_keywords,
             $menu->meta_image ? asset('uploads/meta_image/' . $menu->meta_image) : null
         );
@@ -401,8 +401,8 @@ class FrontendController extends Controller
     {
         $menu = Master::firstOrCreate(['name' => 'gift-cards']);
         $this->seo(
-            $menu->meta_title,
-            $menu->meta_description,
+            $menu->meta_title ?: 'Gift Cards | Proper Takeaways',
+            $menu->meta_description ?: 'Buy a Proper Takeaways gift card — the perfect gift for burger, pizza and wrap lovers, redeemable on delicious freshly prepared food.',
             $menu->meta_keywords,
             $menu->meta_image ? asset('uploads/meta_image/' . $menu->meta_image) : null
         );
@@ -672,6 +672,11 @@ class FrontendController extends Controller
 
     public function checkout()
     {
+        $this->seo(
+            'Checkout | Proper Takeaways',
+            'Complete your Proper Takeaways order securely — add items to your cart before checking out.'
+        );
+        SEOMeta::setRobots('noindex, follow');
         return view('frontend.checkout');
     }
 
@@ -2077,8 +2082,8 @@ class FrontendController extends Controller
     {
         $menu = Master::firstOrCreate(['name' => 'find-us']);
         $this->seo(
-            $menu->meta_title,
-            $menu->meta_description,
+            $menu->meta_title ?: 'Find Us | Proper Takeaways',
+            $menu->meta_description ?: 'Find Proper Takeaways at 11 Clifton Street, Lincoln LN5 8LQ — view our location, opening hours and contact details.',
             $menu->meta_keywords,
             $menu->meta_image ? asset('uploads/meta_image/' . $menu->meta_image) : null
         );
@@ -2089,8 +2094,8 @@ class FrontendController extends Controller
     {
         $menu = Master::firstOrCreate(['name' => 'contact']);
         $this->seo(
-            $menu->meta_title,
-            $menu->meta_description,
+            $menu->meta_title ?: 'Contact | Proper Takeaways',
+            $menu->meta_description ?: 'Contact Proper Takeaways in Lincoln — send us a message about your order, catering or feedback and we will get back to you promptly.',
             $menu->meta_keywords,
             $menu->meta_image ? asset('uploads/meta_image/' . $menu->meta_image) : null
         );
@@ -2126,23 +2131,47 @@ class FrontendController extends Controller
     public function privacyPolicy()
     {
         $companyPrivacy = CompanyDetails::select('privacy_policy')->first();
+        $this->seo(
+            'Privacy Policy | Proper Takeaways',
+            'Read the Proper Takeaways privacy policy to understand how we collect, use and protect your personal information.'
+        );
         return view('frontend.privacy', compact('companyPrivacy'));
     }
 
     public function termsAndConditions()
     {
         $terms = CompanyDetails::select('terms_and_conditions')->first();
+        $this->seo(
+            'Terms & Conditions | Proper Takeaways',
+            'Read the Proper Takeaways terms and conditions covering orders, delivery, payments and use of our website.'
+        );
         return view('frontend.terms', compact('terms'));
     }
 
     public function earnPoints()
     {
         $promotions = CompanyDetails::select('promotions_description')->first();
+
+        if ($promotions && $promotions->promotions_description) {
+            $html = preg_replace('/color\s*:\s*#ff5a00/i', 'color:#b45309', $promotions->promotions_description);
+            $html = preg_replace_callback('/<(\/?)h[3-6](\s[^>]*)?>/i', function ($m) {
+                return '<' . $m[1] . 'h2' . ($m[2] ?? '') . '>';
+            }, $html);
+            $promotions->promotions_description = $html;
+        }
+
+        $this->seo(
+            'Earn Points | Proper Takeaways',
+            'Earn loyalty points on every order at Proper Takeaways and redeem them for rewards on future orders.'
+        );
         return view('frontend.promotions', compact('promotions'));
     }
 
     private function seo($title = null, $description = null, $keywords = null, $image = null)
     {
+        $title = $title ?: 'Proper Takeaways';
+        $description = $description ?: 'Proper Takeaways offering a wide range of freshly prepared meals. Enjoy burgers, pizzas, wraps, vegan options, kebabs, bowls, chips, and much more—delivered hot and fast to your door.';
+
         if ($title) {
             SEOMeta::setTitle($title);
             OpenGraph::setTitle($title);

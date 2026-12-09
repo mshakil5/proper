@@ -13,7 +13,7 @@
                     <div class="col-md-6">
                         <div class="filter-box">
                             <i class="fas fa-search"></i>
-                            <input type="text" class="filter-input" id="packageSearch" placeholder="Search gift cards...">
+                            <input type="text" class="filter-input" id="packageSearch" placeholder="Search gift cards..." aria-label="Search gift cards">
                         </div>
                     </div>
                 </div>
@@ -33,7 +33,7 @@
 
                                     <div class="coupon-middle">
                                         <div class="coupon-branding">
-                                            <div class="brand-logo"><img src={{ asset('uploads/company/' . $logo) }} style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;"></div>
+                                            <div class="brand-logo"><img src="{{ asset('uploads/company/' . $logo) }}" alt="Proper Takeaways logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;"></div>
                                             <small class="brand-url">www.propertakeaways.co.uk</small>
                                         </div>
                                         

@@ -30,7 +30,7 @@
                                 <a href="#product" class="btn btn-gradient px-4 py-3 mb-2 fw-bold">
                                     Explore Menu <i class="fa-solid fa-arrow-right ms-2"></i>
                                 </a>
-                                <a href="#our-story" class="btn btn-outline-dark px-4 py-3 mb-2 fw-bold btn-rounded">
+                                <a href="#our-story" class="btn btn-outline-dark px-4 py-3 mb-2 fw-bold btn-rounded" aria-label="Go to Our Story section on this page">
                                     Our Story
                                 </a>
                             </div>
@@ -75,7 +75,9 @@
                                     @foreach ($sliders as $key => $slider)
                                         <button type="button" data-bs-target="#heroSlider"
                                             data-bs-slide-to="{{ $key }}"
-                                            class="{{ $key == 0 ? 'active' : '' }}"></button>
+                                            class="{{ $key == 0 ? 'active' : '' }}"
+                                            aria-label="Go to slide {{ $key + 1 }}"
+                                            aria-current="{{ $key == 0 ? 'true' : 'false' }}"></button>
                                     @endforeach
                                 </div>
 
@@ -91,12 +93,14 @@
 
                                 <!-- Prev/Next -->
                                 <button class="carousel-control-prev" type="button" data-bs-target="#heroSlider"
-                                    data-bs-slide="prev">
-                                    <span class="carousel-control-prev-icon"></span>
+                                    data-bs-slide="prev" aria-label="Previous slide">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Previous</span>
                                 </button>
                                 <button class="carousel-control-next" type="button" data-bs-target="#heroSlider"
-                                    data-bs-slide="next">
-                                    <span class="carousel-control-next-icon"></span>
+                                    data-bs-slide="next" aria-label="Next slide">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Next</span>
                                 </button>
 
                                 <!-- Floating Badges -->
@@ -148,8 +152,10 @@
                     <div>
                         <h2 class="story-title mb-4">{{ $bottomAbout->short_title ?? '' }}
                         </h2>
-                        <h3 class="accent fw-bold" style="font-size:25px; color:var(--orange)">
-                            {{ $bottomAbout->long_title ?? '' }}</h3>
+                        @if (trim($bottomAbout->long_title ?? ''))
+                            <h3 class="accent fw-bold" style="font-size:25px; color:var(--accent)">
+                                {{ $bottomAbout->long_title }}</h3>
+                        @endif
                         <p class="story-desc mb-5">{!! $bottomAbout->long_description ?? '' !!}</p>
                     </div>
                 </div>

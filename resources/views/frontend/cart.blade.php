@@ -1,5 +1,6 @@
 <button type="button" class="cart-float-btn" id="cartFloatBtn">
-    <i class="fas fa-shopping-cart"></i>
+    <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+    <span class="visually-hidden">View shopping cart, items:</span>
     <span class="cart-badge">0</span>
 </button>
 
@@ -7,8 +8,8 @@
 
 <div class="cart-offcanvas" id="cartOffcanvas">
     <div class="cart-header">
-        <h5>Shopping Cart</h5>
-        <button type="button" class="cart-close-btn" id="cartCloseBtn">
+        <h2>Shopping Cart</h2>
+        <button type="button" class="cart-close-btn" id="cartCloseBtn" aria-label="Close shopping cart">
             <i class="fas fa-times"></i>
         </button>
     </div>
@@ -51,8 +52,8 @@
 
                 <div id="deliveryMode">
                     <div class="delivery-postcode-section">
-                        <label class="delivery-label">Postcode
-                            <a href="https://www.royalmail.com/find-a-postcode" target="_blank" style="font-size: 9px; color: #0dcaf0; text-decoration: none; margin-left: 8px;">
+                        <label class="delivery-label" for="deliveryPostcode">Postcode
+                            <a href="https://www.royalmail.com/find-a-postcode" target="_blank" rel="noopener" style="font-size: 9px; color: #0b6e99; text-decoration: none; margin-left: 8px;">
                                 <i class="fas fa-question-circle"></i> Find Postcode
                             </a>
                         </label>
@@ -63,7 +64,7 @@
                     </div>
 
                     <div class="delivery-time-section">
-                        <label class="delivery-label">Delivery Time <span class="required">*</span></label>
+                        <label class="delivery-label" for="deliveryTimeSelect">Delivery Time <span class="required">*</span></label>
                         <select class="delivery-time-select" id="deliveryTimeSelect">
                         </select>
                     </div>
@@ -71,8 +72,8 @@
 
                 <div id="collectionMode" style="display: none;">
                     <div class="delivery-postcode-section">
-                        <label class="delivery-label">Postcode
-                            <a href="https://www.royalmail.com/find-a-postcode" target="_blank" style="font-size: 9px; color: #0dcaf0; text-decoration: none; margin-left: 8px;">
+                        <label class="delivery-label" for="collectionPostcode">Postcode
+                            <a href="https://www.royalmail.com/find-a-postcode" target="_blank" rel="noopener" style="font-size: 9px; color: #0b6e99; text-decoration: none; margin-left: 8px;">
                                 <i class="fas fa-question-circle"></i> Find Postcode
                             </a>
                         </label>
@@ -82,7 +83,7 @@
                         </div>
                     </div>
                     <div class="collection-time-section">
-                        <label class="delivery-label">Collection Time <span class="required">*</span></label>
+                        <label class="delivery-label" for="collectionTimeSelect">Collection Time <span class="required">*</span></label>
                         <select class="delivery-time-select" id="collectionTimeSelect">
                         </select>
                     </div>
@@ -123,6 +124,6 @@
             <span>Total</span>
             <span class="cart-total-price" id="cartTotal">£0.00</span>
         </div>
-        <a href="#" class="cart-checkout-btn" disabled>Proceed to Checkout</a>
+        <a href="{{ route('checkout') }}" class="cart-checkout-btn">Proceed to Checkout</a>
     </div>
 </div>

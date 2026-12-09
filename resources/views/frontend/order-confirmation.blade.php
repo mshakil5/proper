@@ -9,14 +9,14 @@
                 <div class="checkout-card" style="text-align: center; background: linear-gradient(135deg, #fff8f0, #ffe8d6); border: 2px solid rgba(255, 138, 0, 0.3); margin-bottom: 30px;">
                     <div style="padding: 30px 20px;">
                         <i class="fas fa-check-circle" style="font-size: 60px; color: #ff8a00; margin-bottom: 16px; display: block;"></i>
-                        <h2 class="checkout-title" style="margin-bottom: 8px;">Order Received!</h2>
+                        <h1 class="checkout-title" style="margin-bottom: 8px;">Order Received!</h1>
                         <p style="color: #666; margin: 0;">Thank you for your order. We've received it and will start preparing it soon.</p>
                     </div>
                 </div>
 
                 <!-- Order Details Card -->
                 <div class="checkout-card">
-                    <h5 class="checkout-title">Order Details</h5>
+                    <h3 class="checkout-title">Order Details</h3>
                     
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
                         <div>
@@ -46,7 +46,7 @@
 
                 <!-- Customer Info Card -->
                 <div class="checkout-card">
-                    <h5 class="checkout-title">Customer Information</h5>
+                    <h3 class="checkout-title">Customer Information</h3>
                     
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
                         <div>
@@ -77,7 +77,7 @@
 
                 <!-- Order Items Card -->
                 <div class="checkout-card">
-                    <h5 class="checkout-title">Order Items</h5>
+                    <h3 class="checkout-title">Order Items</h3>
                     
                     <div class="checkout-cart-body">
                         @foreach($order->items as $item)
@@ -109,7 +109,7 @@
                 <!-- Special Instructions -->
                 @if($order->notes)
                 <div class="checkout-card">
-                    <h5 class="checkout-title">Special Instructions</h5>
+                    <h3 class="checkout-title">Special Instructions</h3>
                     <div class="alert alert-info mb-0" style="background: linear-gradient(135deg, #d1ecf1, #bee5eb); border-left: 4px solid #17a2b8;">
                         {{ $order->notes }}
                     </div>
@@ -120,7 +120,7 @@
             <!-- Right Column: Order Summary -->
             <div class="col-lg-4">
                 <div class="order-summary-card">
-                    <h5 class="checkout-title">Order Summary</h5>
+                    <h3 class="checkout-title">Order Summary</h3>
 
                     <div class="checkout-cart-body" style="max-height: none; padding: 0; margin-bottom: 0;">
                         @foreach($order->items as $item)

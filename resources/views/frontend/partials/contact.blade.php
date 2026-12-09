@@ -8,13 +8,13 @@
             <!-- Left Card: Contact Info -->
             <div class="col-lg-6">
                 <div class="card shadow-sm p-4 h-100">
-                    <h1>Get in <span style="color:var(--orange)">Touch</span></h1>
+                    <h1>Get in <span style="color:var(--accent)">Touch</span></h1>
                     <p>Have questions or want to place an order? Fill out the form, and we’ll get back to you promptly.</p>
 
                     <div class="info-card d-flex align-items-start mb-3">
                         <div class="icon me-3"><i class="fa-solid fa-location-dot fa-lg"></i></div>
                         <div>
-                            <h6>Address</h6>
+                            <h2 class="fs-6">Address</h2>
                             <p style="font-size:13px">{{ $company->company_name ?? '' }}<br>{{ $company->address1 ?? '' }}</p>
                         </div>
                     </div>
@@ -22,7 +22,7 @@
                     <div class="info-card d-flex align-items-start mb-3">
                         <div class="icon me-3"><i class="fa-solid fa-phone fa-lg"></i></div>
                         <div>
-                            <h6>Phone</h6>
+                            <h2 class="fs-6">Phone</h2>
                             <p style="font-size:13px">{{ $company->phone1 ?? '' }}</p>
                         </div>
                     </div>
@@ -30,7 +30,7 @@
                     <div class="info-card d-flex align-items-start">
                         <div class="icon me-3"><i class="fa-solid fa-envelope fa-lg"></i></div>
                         <div>
-                            <h6>Email</h6>
+                            <h2 class="fs-6">Email</h2>
                             <p style="font-size:13px">{{ $company->email1 ?? '' }}</p>
                         </div>
                     </div>
@@ -43,25 +43,25 @@
                     <form action="{{ route('contact.store') }}" method="POST" class="php-email-form" id="contactForm">
                         @csrf
                         <div class="mb-3">
-                            <input type="text" name="name" class="contact-input" placeholder="Your Name *" required autofocus value="{{ old('name') }}">
+                            <input type="text" name="name" class="contact-input" placeholder="Your Name *" required autofocus value="{{ old('name') }}" aria-label="Your name">
                                 @error('name')
                                     <div class="text-danger mt-1">{{ $message }}</div>
                                 @enderror
                         </div>
                         <div class="mb-3">
-                            <input type="email" name="email" class="contact-input" placeholder="Your Email *" required value="{{ old('email') }}">
+                            <input type="email" name="email" class="contact-input" placeholder="Your Email *" required value="{{ old('email') }}" aria-label="Your email address">
                                 @error('email')
                                     <div class="text-danger mt-1">{{ $message }}</div>
                                 @enderror
                         </div>
                         <div class="mb-3">
-                            <input type="text" name="phone" class="contact-input" placeholder="Your Phone" required value="{{ old('phone') }}">
+                            <input type="text" name="phone" class="contact-input" placeholder="Your Phone" required value="{{ old('phone') }}" aria-label="Your phone number">
                                 @error('phone')
                                     <div class="text-danger mt-1">{{ $message }}</div>
                                 @enderror
                         </div>
                         <div class="mb-3">
-                            <textarea name="message" class="contact-input" rows="5" placeholder="Your Message *" required>{{ old('message') }}</textarea>
+                            <textarea name="message" class="contact-input" rows="5" placeholder="Your Message *" required aria-label="Your message">{{ old('message') }}</textarea>
                             @error('message')
                                 <div class="text-danger mt-1">{{ $message }}</div>
                             @enderror
@@ -125,7 +125,7 @@
 }
 
 .contact-btn {
-    background: var(--orange);
+    background: #b45309;
     border: none;
     padding: 12px 28px;
     border-radius: 28px;
