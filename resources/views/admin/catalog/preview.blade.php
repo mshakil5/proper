@@ -178,6 +178,8 @@
                                             <th>ID</th>
                                             <th>Product</th>
                                             <th>Category</th>
+                                            <th>Source</th>
+                                            <th>SKU ref</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -186,13 +188,17 @@
                                                 <td>{{ $item['id'] }}</td>
                                                 <td>{{ $item['title'] }}</td>
                                                 <td>{{ $item['category'] }}</td>
+                                                <td>{{ ($item['source'] ?? 'manual') === 'hubrise' ? 'Catalog' : 'Created in admin' }}</td>
+                                                <td>{{ $item['sku_ref'] ?: '-' }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>
                                 </table>
                             </div>
-                            <small class="text-muted">Products used as options are not deleted, so existing option
-                                lists keep working.</small>
+                            <small class="text-muted">This includes products created by hand in admin — the catalog
+                                is the source of truth for the website menu. Nothing is deleted: switched-off
+                                products are hidden from the menu but kept in the database, and products used as
+                                options keep working inside option lists.</small>
                         </details>
 
                         @if (count($result['products']['ambiguous_items']))

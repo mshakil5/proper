@@ -49,8 +49,11 @@
                                             Switch off products that are not in the JSON
                                         </label>
                                     </div>
-                                    <small class="text-muted d-block ms-4">Nothing is deleted. Products used inside
-                                        options keep working.</small>
+                                    <small class="text-muted d-block ms-4">The catalog is the source of truth for
+                                        the website menu: any active product not in the JSON — including products
+                                        created by hand in admin — is hidden from the menu. Nothing is deleted, and
+                                        products used inside options keep working. The preview lists every product
+                                        that will be switched off before you apply.</small>
                                 </div>
 
                                 <div class="col-md-6">

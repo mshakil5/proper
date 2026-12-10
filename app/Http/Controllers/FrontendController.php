@@ -128,6 +128,7 @@ class FrontendController extends Controller
     {
         $product = Product::with('category', 'tag', 'activeVariants', 'activeOptions.activeItems.product')
             ->where('slug', $slug)
+            ->where('status', 1)
             ->firstOrFail();
 
         $this->seo(
@@ -357,6 +358,7 @@ class FrontendController extends Controller
         }
 
         $products = Product::where('category_id', $category->id)
+            ->where('status', 1)
             ->where('stock_status', 'in_stock')
             ->select('id', 'title', 'price', 'image', 'sku_ref')
             ->orderBy('title', 'asc')

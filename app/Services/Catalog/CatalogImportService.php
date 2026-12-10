@@ -608,15 +608,21 @@ class CatalogImportService
                     continue;
                 }
 
-                // Never switch off rows staff created by hand. Only rows that
-                // came from a catalog (or a previous import) are ours to disable.
-                if (($product->source ?? 'manual') !== 'hubrise'
-                    && $product->catalog_synced_at === null
-                    && $product->created_by !== 'catalog-import') {
-                    continue;
-                }
-
+                // Full-catalog sync: the uploaded catalog is the source of
+                // truth for what is visible on the website, so ANY active
+                // product that is not in it is switched off — including rows
+                // staff created by hand in admin (source = manual, before
+                // this importer existed). Skipping manual rows here left
+                // removed dishes on the live menu forever, because nothing
+                // ever matched or deactivated them. Nothing is deleted:
+                // status/show_in_menu are cleared, the row (and its images,
+                // history and any ProductOptionItem pointing at it) is kept,
+                // so an option item that reuses this product keeps working
+                // and re-importing a catalog containing it reactivates it.
+                // Hidden rows (status = 0, e.g. source products used only
+                // inside options) are untouched by the check above.
                 $product->status = 0;
+                $product->show_in_menu = 0;
                 $product->save();
 
                 $this->report['products']['disabled']++;
@@ -624,6 +630,8 @@ class CatalogImportService
                     'id' => $product->id,
                     'title' => $product->title,
                     'category' => $product->category->name ?? '-',
+                    'source' => $product->source ?? 'manual',
+                    'sku_ref' => $product->sku_ref,
                 ];
             }
         }
