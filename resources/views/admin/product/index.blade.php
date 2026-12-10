@@ -30,15 +30,15 @@
 
                             <div class="row g-3">
                                 <div class="col-md-12">
-                                    <label class="form-label">Product Type <span class="text-danger">*</span></label>
+                                    <label class="form-label">Status <span class="text-danger">*</span></label>
                                     <div>
                                         <div class="form-check form-check-inline">
                                             <input class="form-check-input" type="radio" id="typeMain" name="product_type" value="main" checked>
-                                            <label class="form-check-label" for="typeMain">Main Product</label>
+                                            <label class="form-check-label" for="typeMain">Active (show on website)</label>
                                         </div>
                                         <div class="form-check form-check-inline">
                                             <input class="form-check-input" type="radio" id="typeSub" name="product_type" value="sub">
-                                            <label class="form-check-label" for="typeSub">Sub Product</label>
+                                            <label class="form-check-label" for="typeSub">Inactive (hide from website)</label>
                                         </div>
                                     </div>
                                 </div>
@@ -152,13 +152,13 @@
                     <li class="nav-item">
                         <a class="nav-link active" data-bs-toggle="tab" href="#mainProducts" role="tab" data-type="main">
                             <span class="d-block d-sm-none"><i class="fas fa-home"></i></span>
-                            <span class="d-none d-sm-block">Main Products</span>
+                            <span class="d-none d-sm-block">Active Products</span>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" data-bs-toggle="tab" href="#subProducts" role="tab" data-type="sub">
                             <span class="d-block d-sm-none"><i class="fas fa-bars"></i></span>
-                            <span class="d-none d-sm-block">Sub Products</span>
+                            <span class="d-none d-sm-block">Inactive Products</span>
                         </a>
                     </li>
                 </ul>
@@ -168,7 +168,7 @@
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="mainProducts" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="mb-0">Main Products List</h5>
+                            <h5 class="mb-0">Active Products List</h5>
                             <div style="width:200px;">
                                 <select id="filterCategory" class="form-control select2">
                                     <option value="">All Categories</option>
@@ -197,13 +197,16 @@
                     </div>
 
                     <div class="tab-pane fade" id="subProducts" role="tabpanel">
-                        <div style="width:200px; margin-bottom: 15px;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Inactive Products List</h5>
+                            <div style="width:200px;">
                             <select id="filterCategorySub" class="form-control select2">
                                 <option value="">All Categories</option>
                                 @foreach ($categories as $cat)
                                     <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                                 @endforeach
                             </select>
+                            </div>
                         </div>
                         <table id="productTableSub" class="table table-bordered table-hover">
                             <thead>
