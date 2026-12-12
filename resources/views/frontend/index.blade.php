@@ -167,7 +167,7 @@
                         sizes="(max-width: 991px) 94vw, 520px"
                         width="{{ $bottomDims[0] ?? 683 }}" height="{{ $bottomDims[1] ?? 880 }}"
                         loading="lazy" decoding="async" alt="Bottom About Image"
-                        style="width:100%; flex:1; object-fit:cover; border-radius:16px;
+                        style="width:100%; height:auto; flex:1; object-fit:cover; border-radius:16px;
                             transition: transform 0.5s ease;
                             box-shadow: 0 6px 20px rgba(0,0,0,0.1);">
                 </div>

@@ -99,7 +99,7 @@ body {
     background: linear-gradient(90deg, #ff5a00, #ff3a00) !important;
 }
 .btn-order {
-    background: #b45309 !important;
+    background: #ff8a00 !important;
     border: none !important;
     color: white !important;
     font-weight: 600 !important;
@@ -125,7 +125,7 @@ body {
 }
 
 .btn-order:hover {
-    background: #9a3412 !important;
+    background: #e67e00 !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15) !important;
 }
