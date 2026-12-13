@@ -61,28 +61,26 @@
                                 loading="lazy" decoding="async" alt="{{ $product->title }}">
                         </div>
                         <div class="card-body">
+                            <div class="tag">{{ $category->name }}</div>
                             <h{{ request()->routeIs('home') ? '3' : '2' }} class="card-title">{{ $product->title }}</h{{ request()->routeIs('home') ? '3' : '2' }}>
                             <div class="card-desc">{!! $product->short_description !!}</div>
                             <div class="card-foot">
-                                <div class="tag">{{ $category->name }}</div>
-                                <div style="display:flex;align-items:center;gap:18px;">
-                                    <div class="price">£{{ number_format($product->price, 2) }}</div>
-                                    @if($product->stock_status === 'in_stock')
-                                    <a href="{{ route('product.details', $product->slug) }}"
-                                        aria-label="Add to Order: {{ $product->title }}"
-                                        class="btn btn-order open-product addToOrderBtn"
-                                        data-id="{{ $product->id }}"
-                                        data-price="{{ $product->price }}"
-                                        data-title="{{ $product->title }}"
-                                        data-image="{{ $product->image }}"
-                                        data-sku-ref="{{ $product->sku_ref }}"
-                                        data-category="{{ $category->name }}"
-                                        data-has-options="{{ $product->activeOptions()->exists() ? 1 : 0 }}"
-                                        >Add to Order</a>
-                                    @else
-                                    <span class="btn btn-outline-dark fw-bold btn-rounded" aria-disabled="true">Out of Stock</span>
-                                    @endif
-                                </div>
+                                <div class="price">£{{ number_format($product->price, 2) }}</div>
+                                @if($product->stock_status === 'in_stock')
+                                <a href="{{ route('product.details', $product->slug) }}"
+                                    aria-label="Add to Order: {{ $product->title }}"
+                                    class="btn btn-order open-product addToOrderBtn"
+                                    data-id="{{ $product->id }}"
+                                    data-price="{{ $product->price }}"
+                                    data-title="{{ $product->title }}"
+                                    data-image="{{ $product->image }}"
+                                    data-sku-ref="{{ $product->sku_ref }}"
+                                    data-category="{{ $category->name }}"
+                                    data-has-options="{{ $product->activeOptions()->exists() ? 1 : 0 }}"
+                                    >Add to Order</a>
+                                @else
+                                <span class="btn btn-outline-dark fw-bold btn-rounded" aria-disabled="true">Out of Stock</span>
+                                @endif
                             </div>
                         </div>
                     </div>

@@ -1,67 +1,3 @@
-<div id="cookie-banner">
-    <div class="ck-container">
-        <div class="ck-content">
-            <div class="ck-icon">🍪</div>
-            <div class="ck-text">
-                <h3>Cookie Preferences</h3>
-                <p>We use cookies to improve your experience, analyze traffic, and support marketing.</p>
-                <div class="ck-links">
-                    <button type="button" onclick="openSettings()">Customize</button>
-                </div>
-            </div>
-        </div>
-        <div class="ck-buttons">
-            <button class="ck-btn ck-btn-reject" onclick="rejectAll()">Reject</button>
-            <button class="ck-btn ck-btn-accept" onclick="acceptAll()">Accept All</button>
-        </div>
-    </div>
-</div>
-
-<div id="settings-modal" class="ck-modal">
-    <div class="ck-modal-content">
-        <div class="ck-modal-header">
-            <h2>Cookie Settings</h2>
-            <button class="ck-close-btn" onclick="closeModal('settings-modal')" aria-label="Close cookie settings">&times;</button>
-        </div>
-        <div class="ck-modal-body">
-            <div class="ck-options">
-                <div class="ck-option">
-                    <input type="checkbox" id="ck-essential" checked disabled>
-                    <label for="ck-essential">
-                        <span class="ck-option-title">Essential Cookies <span class="ck-required-badge">Required</span></span>
-                        <span class="ck-option-desc">Always enabled - required for core functionality</span>
-                    </label>
-                </div>
-                <div class="ck-option">
-                    <input type="checkbox" id="ck-analytics">
-                    <label for="ck-analytics">
-                        <span class="ck-option-title">Analytics Cookies</span>
-                        <span class="ck-option-desc">Help us understand how you use our site</span>
-                    </label>
-                </div>
-                <div class="ck-option">
-                    <input type="checkbox" id="ck-marketing">
-                    <label for="ck-marketing">
-                        <span class="ck-option-title">Marketing Cookies</span>
-                        <span class="ck-option-desc">Used for targeted advertising</span>
-                    </label>
-                </div>
-                <div class="ck-option">
-                    <input type="checkbox" id="ck-preferences">
-                    <label for="ck-preferences">
-                        <span class="ck-option-title">Preference Cookies</span>
-                        <span class="ck-option-desc">Remember your settings and choices</span>
-                    </label>
-                </div>
-            </div>
-        </div>
-        <div class="ck-modal-footer">
-            <button class="ck-btn ck-btn-reject" onclick="rejectAll()">Reject All</button>
-            <button class="ck-btn ck-btn-accept" onclick="saveSettings()">Save Settings</button>
-        </div>
-    </div>
-</div>
-
 <style>
     #cookie-banner {
         position: fixed;
@@ -73,13 +9,18 @@
         padding: 20px;
         box-shadow: 0 -4px 30px rgba(255, 90, 0, 0.1);
         transform: translateY(100%);
-        transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0.5s;
         border-top: 2px solid rgba(255, 122, 0, 0.15);
         box-sizing: border-box;
     }
 
     #cookie-banner.active {
         transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0s;
     }
 
     .ck-container {
@@ -410,6 +351,72 @@
 }
 </style>
 
+<div id="cookie-banner">
+    <div class="ck-container">
+        <div class="ck-content">
+            <div class="ck-icon">🍪</div>
+            <div class="ck-text">
+                <h3>Cookie Preferences</h3>
+                <p>We use cookies to improve your experience, analyze traffic, and support marketing.</p>
+                <div class="ck-links">
+                    <button type="button" onclick="openSettings()">Customize</button>
+                </div>
+            </div>
+        </div>
+        <div class="ck-buttons">
+            <button class="ck-btn ck-btn-reject" onclick="rejectAll()">Reject</button>
+            <button class="ck-btn ck-btn-accept" onclick="acceptAll()">Accept All</button>
+        </div>
+    </div>
+</div>
+
+<div id="settings-modal" class="ck-modal">
+    <div class="ck-modal-content">
+        <div class="ck-modal-header">
+            <h2>Cookie Settings</h2>
+            <button class="ck-close-btn" onclick="closeModal('settings-modal')" aria-label="Close cookie settings">&times;</button>
+        </div>
+        <div class="ck-modal-body">
+            <div class="ck-options">
+                <div class="ck-option">
+                    <input type="checkbox" id="ck-essential" checked disabled>
+                    <label for="ck-essential">
+                        <span class="ck-option-title">Essential Cookies <span class="ck-required-badge">Required</span></span>
+                        <span class="ck-option-desc">Always enabled - required for core functionality</span>
+                    </label>
+                </div>
+                <div class="ck-option">
+                    <input type="checkbox" id="ck-analytics">
+                    <label for="ck-analytics">
+                        <span class="ck-option-title">Analytics Cookies</span>
+                        <span class="ck-option-desc">Help us understand how you use our site</span>
+                    </label>
+                </div>
+                <div class="ck-option">
+                    <input type="checkbox" id="ck-marketing">
+                    <label for="ck-marketing">
+                        <span class="ck-option-title">Marketing Cookies</span>
+                        <span class="ck-option-desc">Used for targeted advertising</span>
+                    </label>
+                </div>
+                <div class="ck-option">
+                    <input type="checkbox" id="ck-preferences">
+                    <label for="ck-preferences">
+                        <span class="ck-option-title">Preference Cookies</span>
+                        <span class="ck-option-desc">Remember your settings and choices</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="ck-modal-footer">
+            <button class="ck-btn ck-btn-reject" onclick="rejectAll()">Reject All</button>
+            <button class="ck-btn ck-btn-accept" onclick="saveSettings()">Save Settings</button>
+        </div>
+    </div>
+</div>
+
+
+
 <script>
     function setCookie(name, value, days = 365) {
         const date = new Date();
@@ -466,13 +473,15 @@
         closeModal('settings-modal');
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    // Run immediately: banner/modal markup above this script is already parsed.
+    // Waiting for DOMContentLoaded delayed the pop-in behind deferred scripts.
+    (function initCookieBanner() {
         const consent = getCookie('cookie_consent');
         if (!consent) { showBanner(); return; }
         let prefs;
         try { prefs = JSON.parse(consent); } catch (e) { setCookie('cookie_consent', '', -1); showBanner(); return; }
-        if (prefs.preferences) storeSafeData();
-    });
+        if (prefs && prefs.preferences) storeSafeData();
+    })();
 
     document.getElementById('settings-modal').onclick = function (e) {
         if (e.target === this) closeModal('settings-modal');
