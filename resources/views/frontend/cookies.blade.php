@@ -18,8 +18,8 @@
 
     #cookie-banner.active {
         transform: translateY(0);
-        visibility: visible;
-        pointer-events: auto;
+        visibility: visible !important;
+        pointer-events: auto !important;
         transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0s;
     }
 
@@ -149,7 +149,7 @@
     }
 
     .ck-modal.active {
-        display: flex;
+        display: flex !important;
     }
 
     .ck-modal-content {
@@ -351,7 +351,9 @@
 }
 </style>
 
-<div id="cookie-banner">
+{{-- Inline hidden state: element is hidden from the moment it is parsed,
+     before any stylesheet timing/paint race. #cookie-banner.active (!important) overrides it. --}}
+<div id="cookie-banner" style="visibility:hidden;pointer-events:none">
     <div class="ck-container">
         <div class="ck-content">
             <div class="ck-icon">🍪</div>
@@ -370,7 +372,7 @@
     </div>
 </div>
 
-<div id="settings-modal" class="ck-modal">
+<div id="settings-modal" class="ck-modal" style="display:none">
     <div class="ck-modal-content">
         <div class="ck-modal-header">
             <h2>Cookie Settings</h2>
