@@ -368,9 +368,9 @@
                     status: status
                 }, function(d) {
                     if (currentProductType === 'main') {
-                        mainTable.ajax.reload();
+                        mainTable.ajax.reload(null, false);
                     } else {
-                        subTable.ajax.reload();
+                        subTable.ajax.reload(null, false);
                     }
                     showSuccess(d.message);
                 }).fail(() => showError('Failed to update status'));
@@ -403,9 +403,9 @@
                     show_in_menu: show_in_menu
                 }, function(d) {
                     if (currentProductType === 'main') {
-                        mainTable.ajax.reload();
+                        mainTable.ajax.reload(null, false);
                     } else {
-                        subTable.ajax.reload();
+                        subTable.ajax.reload(null, false);
                     }
                     showSuccess(d.message);
                 }).fail(() => showError('Failed to update sidebar visibility'));
@@ -465,9 +465,9 @@
                                 $("#newBtn").show();
                             }, 300);
                             if (currentProductType === 'main') {
-                                mainTable.ajax.reload();
+                                mainTable.ajax.reload(null, false);
                             } else {
-                                subTable.ajax.reload();
+                                subTable.ajax.reload(null, false);
                             }
                             clearform();
                         },
@@ -498,9 +498,9 @@
                                 $("#newBtn").show();
                             }, 300);
                             if (currentProductType === 'main') {
-                                mainTable.ajax.reload();
+                                mainTable.ajax.reload(null, false);
                             } else {
-                                subTable.ajax.reload();
+                                subTable.ajax.reload(null, false);
                             }
                             clearform();
                         },
